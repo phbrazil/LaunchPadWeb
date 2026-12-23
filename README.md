@@ -23,7 +23,7 @@ O terminal mostra os dois endereços que você vai usar:
 
 1. Instale o [Node.js](https://nodejs.org), versão 14 ou mais nova. Não precisa de `npm install`.
 2. Instale o [VB-CABLE](https://vb-audio.com/Cable) como administrador e reinicie o PC.
-3. Coloque os áudios em `C:\Users\paulo\Music\LaunchPad` (mp3, wav, ogg, m4a ou flac).
+3. Coloque os áudios na pasta `audios` do projeto (mp3, wav, ogg, m4a ou flac).
 
 ## Usar (toda vez)
 
@@ -72,6 +72,7 @@ $env:AUDIO_DIR = "D:\Sons"; $env:PORT = "4000"; node server.js
 | `iniciar.bat` | Sobe o app com dois cliques |
 | `server.js` | Servidor e comunicação entre os aparelhos |
 | `storage.js` | Onde ficam os pads e os áudios |
+| `audios/` | Os arquivos de áudio |
 | `pads.json` | Nome, cor e áudio de cada pad |
 | `public/index.html` | Tela com os 9 pads |
 | `public/player.html` | Página do PC que toca os sons |

@@ -4,7 +4,7 @@
 const fs = require('fs').promises;
 const path = require('path');
 
-const AUDIO_DIR = process.env.AUDIO_DIR || 'C:\\Users\\paulo\\Music\\LaunchPad';
+const AUDIO_DIR = process.env.AUDIO_DIR || path.join(__dirname, 'audios');
 const PADS_FILE = path.join(__dirname, 'pads.json');
 const MIME = {
   '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg',
