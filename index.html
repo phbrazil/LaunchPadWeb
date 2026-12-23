@@ -73,7 +73,7 @@
 <main id="grid"></main>
 <p id="msg" role="alert"></p>
 
-<footer>Versão 1.2 · 23/12/2026</footer>
+<footer>Versão 1.3 · 23/12/2026</footer>
 
 <div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
   <form id="form">
@@ -88,12 +88,13 @@
   </form>
 </div>
 
-<script src="lib/peerjs.min.js"></script>
+<script src="lib/relay.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const room = location.hash.slice(1);
 let pads = [], audios = [], editing = null;
-let peer = null, conn = null, lastSeen = 0, startedAt = 0;
+const me = Math.random().toString(36).slice(2); // para o PC contar os aparelhos
+let relay = null, session = null, lastSeen = 0, waitingSince = Date.now();
 
 function fill(el, children) {
   el.textContent = '';
@@ -103,10 +104,10 @@ function closeEdit() {
   editing = null;
   document.body.classList.remove('editing');
 }
-const online = () => !!(conn && conn.open);
+const online = () => session !== null && relay.isUp();
 
 function send(m) {
-  if (online()) { conn.send(m); return true; }
+  if (online()) return relay.send(Object.assign({ c: me, s: session }, m));
   $('msg').textContent = room
     ? 'O PC não está conectado. Abra a página dele e clique em Ativar.'
     : 'Leia o QR code da página do PC para conectar.';
@@ -145,7 +146,7 @@ function render() {
 }
 
 function openEdit(p) {
-  if (!send({ t: 'ping' })) return; // as edições ficam no PC
+  if (!send({ t: 'hello' })) return; // as edições ficam no PC
   editing = p.id;
   $('name').value = p.name;
   fill($('file'), audios.map((f) => new Option(f, f, false, f === p.file)));
@@ -174,80 +175,62 @@ addEventListener('keydown', (e) => {
 });
 
 function onMessage(m) {
+  if (m.c && m.c !== me) return; // resposta para outro aparelho
   lastSeen = Date.now();
   if (m.t === 'state') {
+    session = m.s;
     pads = m.pads;
     audios = m.audios;
     render();
-    $('status').textContent = 'PC pronto para tocar';
     $('msg').textContent = '';
+    showStatus();
   } else if (m.t === 'edited') {
     if (m.error) $('err').textContent = m.error;
     else closeEdit();
+  } else if (m.t === 'bye') {
+    lost();
   }
 }
 
-const WAIT = 20000; // celular ou rede lenta pode demorar; recomeçar cedo demais nunca conecta
-let found = false, ready = false, failedAt = 0;
-
-function connect() {
-  if (peer) peer.destroy();
-  conn = null;
-  found = ready = false;
-  failedAt = 0;
-  startedAt = Date.now();
-  $('status').textContent = 'Conectando ao serviço…';
-  const p = peer = new Peer();
-  p.on('open', () => {
-    if (p !== peer || conn) return;
-    startedAt = Date.now();
-    $('status').textContent = 'Procurando o PC…';
-    const c = conn = p.connect('launchpad-' + room, { reliable: true, serialization: 'json' });
-    const pc = c.peerConnection;
-    if (pc) pc.addEventListener('signalingstatechange', () => {
-      if (c !== conn || !pc.remoteDescription) return;
-      found = true; // o PC respondeu; falta abrir o caminho direto
-      if (!ready) $('status').textContent = 'PC encontrado, conectando…';
-    });
-    c.on('data', (m) => { if (c === conn) { ready = true; onMessage(m); } });
-    c.on('close', () => { if (c === conn) lost(); });
-    c.on('error', () => { if (c === conn) lost(); });
-  });
-  p.on('error', (e) => {
-    if (p !== peer || online() || failedAt) return;
-    lost();
-    if (e.type === 'peer-unavailable') {
-      $('status').textContent = 'PC não encontrado. Tentando de novo…';
-      $('msg').textContent = 'Abra a página do PC e clique em Ativar. Se ela já está ativa, leia o QR code de novo.';
-    }
-  });
-}
 function lost() {
-  if (failedAt) return;
-  failedAt = Date.now();
-  $('status').textContent = 'Sem conexão, tentando de novo…';
-  if (ready) return;
-  $('msg').textContent = found
-    ? 'O PC respondeu, mas a rede bloqueou a conexão direta. Use o mesmo Wi-Fi do PC, sem VPN e sem rede de convidados.'
-    : conn ? 'O PC não respondeu.'
-    : 'Não consegui falar com o serviço de conexão. Confira a internet deste aparelho.';
+  session = null;
+  waitingSince = Date.now();
+  showStatus();
 }
 
-// Uma verificação só cuida de tudo: queda, PC fechado e celular que voltou do bloqueio.
-function check() {
+function showStatus() {
+  const late = Date.now() - waitingSince > 8000;
+  if (online()) {
+    $('status').textContent = 'PC pronto para tocar';
+  } else if (!relay.isUp()) {
+    $('status').textContent = 'Conectando ao serviço…';
+    if (late) $('msg').textContent = 'Não consegui falar com o serviço de conexão. Confira a internet deste aparelho.';
+  } else if (late) {
+    $('status').textContent = 'PC não encontrado. Tentando de novo…';
+    $('msg').textContent = 'Abra a página do PC e clique em Ativar. Se ela já está ativa, leia o QR code de novo.';
+  } else {
+    $('status').textContent = 'Procurando o PC…';
+  }
+}
+
+// Avisa ao PC que está aqui e confere se ele responde.
+function hello() {
   if (document.hidden) return;
-  const now = Date.now();
-  if (failedAt) { if (now - failedAt > 3000) connect(); return; }
-  if (online() && ready && now - lastSeen < 10000) return conn.send({ t: 'ping' });
-  if (ready) return connect();
-  if (now - startedAt > WAIT) lost();
+  if (session !== null && Date.now() - lastSeen > 12000) lost();
+  relay.send({ t: 'hello', c: me, s: session });
+  showStatus();
 }
 
 fetch('pads.json').then((r) => r.json()).then((d) => { if (!pads.length) { pads = d; render(); } }).catch(() => {});
 if (room) {
-  connect();
-  setInterval(check, 3000);
-  document.addEventListener('visibilitychange', check);
+  relay = createRelay(room, 'celular', onMessage, () => { if (relay) hello(); });
+  setInterval(hello, 4000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    lastSeen = waitingSince = Date.now(); // o tempo com a tela apagada não conta
+    relay.check();
+    hello();
+  });
 } else {
   $('status').textContent = 'Não conectado';
   $('msg').innerHTML = 'No PC, abra a <a href="player.html">página de saída de som</a> e clique em Ativar. No celular, leia o QR code que aparece lá.';

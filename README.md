@@ -27,8 +27,10 @@ Um toque toca, outro no mesmo pad para, e outro pad troca o som.
 
 - Quem tiver o link do QR code consegue tocar sons no seu PC. O botão **Trocar link** invalida o anterior.
 - Nomes e áudios editados pelo lápis ficam salvos no navegador do PC. Limpar os dados do site apaga as edições e troca o link.
-- Precisa de internet para abrir as páginas e conectar. O encontro entre os aparelhos usa o servidor público do [PeerJS](https://peerjs.com); os toques vão direto entre eles sempre que a rede permite.
-- Se o celular não conectar, confira se a página do PC está ativa e se os dois não estão em um Wi-Fi de convidados.
+- Precisa de internet nos dois aparelhos, mas eles não precisam estar no mesmo Wi-Fi.
+- Os toques passam por servidores MQTT públicos e gratuitos (EMQX e HiveMQ), ao mesmo tempo, para um cobrir a falha do outro. Eles são de terceiros e sem garantia de estar sempre no ar.
+- As mensagens vão criptografadas com uma chave que só existe no link do QR code. Os servidores não conseguem ler nem criar toques.
+- Há um pequeno atraso entre o toque e o som, perto de 0,2 segundo.
 
 ## Versão
 

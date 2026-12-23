@@ -53,8 +53,8 @@
     <label>Volume dos sons <input id="vol" type="range" min="0" max="1" step="0.01"></label>
   </div>
 </main>
-<footer>Versão 1.2 · 23/12/2026</footer>
-<script src="lib/peerjs.min.js"></script>
+<footer>Versão 1.3 · 23/12/2026</footer>
+<script src="lib/relay.js"></script>
 <script src="lib/qrcode.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -195,7 +195,10 @@ $('vol').oninput = () => { setVolume(); store.set('vol', Number($('vol').value))
 for (const id of ['out', 'mon', 'mic']) $(id).onchange = () => { store.set(id, $(id).value); apply(); };
 
 // ---- Conexão com os celulares ----
-let peer, conns = new Set(), retry;
+// Muda a cada ativação: um toque gravado de outra vez não vale mais.
+const session = crypto.getRandomValues(new Uint32Array(2)).join('');
+const phones = new Map(); // aparelho -> última vez que falou
+let relay;
 
 function room() {
   let r = store.get('room', null);
@@ -216,58 +219,41 @@ function showLink() {
 }
 
 function showStatus() {
-  const n = conns.size;
-  $('status').textContent = !peer || !peer.open ? 'Conectando…'
+  for (const [c, at] of phones) if (Date.now() - at > 15000) phones.delete(c);
+  const n = phones.size;
+  $('status').textContent = !relay.isUp() ? 'Conectando ao serviço… Confira a internet se demorar.'
     : n ? `Ativo, com ${n} ${n === 1 ? 'aparelho conectado' : 'aparelhos conectados'}. Deixe esta página aberta.`
     : 'Ativo. Nenhum aparelho conectado ainda.';
 }
 
-const state = () => ({ t: 'state', pads, audios });
+const sendState = (c) => relay.send({ t: 'state', c, s: session, pads, audios });
 
-function onMessage(conn, m) {
-  if (!m || typeof m !== 'object') return;
-  if (m.t === 'ping') conn.send({ t: 'pong' });
+function onMessage(m) {
+  if (!m || typeof m.c !== 'string') return;
+  phones.set(m.c, Date.now());
+  showStatus();
+  if (m.s !== session) return sendState(m.c); // aparelho novo, ou de antes de recarregar
+  if (m.t === 'hello') relay.send({ t: 'here', c: m.c });
   else if (m.t === 'play') play(m.id);
   else if (m.t === 'stop') stop();
   else if (m.t === 'edit') {
     const error = editPad(m);
-    conn.send({ t: 'edited', error: error || '' });
-    if (!error) for (const c of conns) c.send(state());
+    relay.send({ t: 'edited', c: m.c, error: error || '' });
+    if (!error) sendState();
   }
 }
 
 function connect() {
-  clearTimeout(retry);
-  const p = peer = new Peer('launchpad-' + room());
-  const again = (ms) => { clearTimeout(retry); retry = setTimeout(connect, ms); };
-  p.on('open', () => { warn(''); showStatus(); });
-  p.on('connection', (conn) => {
-    let seen = Date.now();
-    const watch = setInterval(() => { if (Date.now() - seen > 40000) gone(); }, 10000);
-    const gone = () => { clearInterval(watch); conns.delete(conn); conn.close(); showStatus(); };
-    conn.on('open', () => { conns.add(conn); conn.send(state()); showStatus(); });
-    conn.on('data', (m) => { seen = Date.now(); onMessage(conn, m); });
-    conn.on('close', gone);
-    conn.on('error', gone);
-  });
-  // Sem o servidor de encontro, quem já está conectado continua; só novos aparelhos esperam.
-  p.on('disconnected', () => {
-    if (p !== peer || p.destroyed) return;
-    showStatus();
-    clearTimeout(retry);
-    retry = setTimeout(() => { if (p === peer && !p.destroyed && p.disconnected) p.reconnect(); }, 3000);
-  });
-  p.on('error', (e) => {
-    if (p !== peer) return;
-    if (e.type === 'unavailable-id') warn('Esta página já está ativa em outra aba. Feche a outra; vou tentar de novo sozinho.');
-    else if (e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error') warn('Sem conexão com a internet ou com o serviço de encontro. Tentando de novo…');
-    else return;
-    if (p.destroyed || !conns.size) { p.destroy(); again(5000); }
-    else if (p.disconnected) { clearTimeout(retry); retry = setTimeout(() => { if (p === peer && p.disconnected) p.reconnect(); }, 5000); }
+  let was = false;
+  const r = relay = createRelay(room(), 'pc', onMessage, () => {
+    if (r !== relay) return;
+    if (r.isUp() && !was) sendState();
+    was = r.isUp();
     showStatus();
   });
   showStatus();
 }
+setInterval(() => { if (relay) showStatus(); }, 5000);
 
 $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText(link()); $('copy').textContent = 'Link copiado'; } catch (e) { prompt('Copie o link:', link()); }
@@ -275,19 +261,36 @@ $('copy').onclick = async () => {
 };
 $('renew').onclick = () => {
   if (!confirm('Trocar o link desconecta todos os aparelhos. Eles vão precisar ler o novo código. Trocar?')) return;
+  const old = relay;
+  old.send({ t: 'bye' });
+  setTimeout(() => old.close(), 1000);
+  phones.clear();
   store.set('room', null);
-  for (const c of conns) c.close();
-  conns.clear();
-  const old = peer;
   showLink();
   connect();
-  old.destroy();
 };
+
+// Reserva a vez deste navegador até a aba fechar.
+let tabLock;
+function onlyTab() {
+  tabLock ||= new Promise((resolve) => {
+    navigator.locks.request('launchpad-player', { ifAvailable: true }, (lock) => {
+      if (!lock) tabLock = null;
+      resolve(!!lock);
+      if (lock) return new Promise(() => {});
+    });
+  });
+  return tabLock;
+}
 
 $('start').onclick = async () => {
   if (!window.isSecureContext) return warn('Esta página precisa ser aberta por https.');
   if (!AudioContext.prototype.setSinkId) return warn('Este navegador não deixa escolher a saída de som. No PC, use Chrome ou Edge atualizado.');
   $('start').disabled = true;
+  if (!(await onlyTab())) {
+    $('start').disabled = false;
+    return warn('Esta página já está ativa em outra aba, e com duas o som sairia dobrado. Feche a outra e clique em Ativar.');
+  }
   main ||= makeOutput();
   monitor ||= makeOutput();
   setVolume();
