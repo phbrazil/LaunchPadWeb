@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launchpad: saída de som</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 16px; background: #17181c; color: #f1f1f3; font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 480px; margin: auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 28px 0 4px; }
+  p { color: #b9bbc4; margin: 0 0 20px; }
+  label { display: block; margin-bottom: 18px; }
+  small { display: block; color: #b9bbc4; }
+  select, input { display: block; width: 100%; margin-top: 6px; font: inherit; }
+  select { padding: 10px; border-radius: 8px; border: 1px solid #50535f; background: #202228; color: inherit; }
+  button { font: inherit; padding: 10px 16px; border: 1px solid #50535f; border-radius: 8px; background: #282a31; color: inherit; cursor: pointer; }
+  #start { font-weight: 600; padding: 12px 20px; background: #f1f1f3; color: #17181c; border-color: #f1f1f3; }
+  :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  #warn { color: #ffd08a; } #warn:empty { display: none; }
+  #qr { width: 200px; background: #fff; border-radius: 8px; padding: 4px; margin-bottom: 12px; }
+  #qr svg { display: block; width: 100%; height: auto; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Saída de som</h1>
+  <p id="status" role="status">Abra esta página no PC que vai tocar os sons.</p>
+  <p id="warn" role="alert"></p>
+  <button id="start">Ativar</button>
+  <div id="cfg" hidden>
+    <h2>Conectar o celular</h2>
+    <p>Aponte a câmera para o código. Quem tiver este link consegue tocar sons no seu PC.</p>
+    <div id="qr"></div>
+    <div class="row">
+      <button id="copy">Copiar link</button>
+      <button id="renew">Trocar link</button>
+    </div>
+    <h2>Som</h2>
+    <label>Enviar os sons para
+      <small>Para sair como microfone, escolha CABLE Input.</small>
+      <select id="out"></select></label>
+    <label>Ouvir também em
+      <small>Seu fone, para você escutar o que tocou.</small>
+      <select id="mon"></select></label>
+    <label>Misturar minha voz
+      <small>Seu microfone real. Funciona só com o cabo virtual, para não dar microfonia.</small>
+      <select id="mic"></select></label>
+    <label>Volume dos sons <input id="vol" type="range" min="0" max="1" step="0.01"></label>
+  </div>
+</main>
+<script src="lib/peerjs.min.js"></script>
+<script src="lib/qrcode.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const store = {
+  get: (k, def) => { try { return JSON.parse(localStorage.getItem('launchpad.' + k)) ?? def; } catch (e) { return def; } },
+  set: (k, v) => localStorage.setItem('launchpad.' + k, JSON.stringify(v)),
+};
+const warn = (t) => { $('warn').textContent = t; };
+
+// ---- Pads: o padrão vem do repositório, as edições ficam neste navegador ----
+let pads = [], audios = [];
+
+async function loadPads() {
+  const get = async (f) => { const r = await fetch(f); if (!r.ok) throw new Error(f); return r.json(); };
+  [pads, audios] = await Promise.all([get('pads.json'), get('audios.json')]);
+  const edits = store.get('edits', {});
+  for (const p of pads) {
+    const e = edits[p.id];
+    if (!e) continue;
+    p.name = e.name;
+    if (audios.includes(e.file)) p.file = e.file;
+  }
+  pads.forEach((p) => loadAudio(p.file).catch(() => {}));
+}
+
+function editPad(m) {
+  const pad = pads.find((p) => p.id === m.id);
+  const name = typeof m.name === 'string' ? m.name.trim() : '';
+  if (!pad) return 'Pad não existe';
+  if (!name || name.length > 40) return 'O nome precisa ter de 1 a 40 caracteres';
+  if (!audios.includes(m.file)) return 'Áudio não encontrado';
+  Object.assign(pad, { name, file: m.file });
+  store.set('edits', { ...store.get('edits', {}), [pad.id]: { name, file: m.file } });
+  loadAudio(pad.file).catch(() => {});
+}
+
+// ---- Som ----
+const isCable = (d) => /cable|voicemeeter/i.test(d.label);
+const buffers = new Map(); // arquivo -> promise do áudio decodificado
+let main, monitor, micStream, micNode, micTurn = 0, playing = [], playTurn = 0;
+
+function makeOutput() {
+  const ctx = new AudioContext({ latencyHint: 'interactive' });
+  const gain = ctx.createGain();
+  gain.connect(ctx.destination);
+  return { ctx, gain, on: true };
+}
+
+function loadAudio(file) {
+  if (!buffers.has(file)) {
+    const audio = fetch('audios/' + encodeURIComponent(file))
+      .then((r) => { if (!r.ok) throw new Error(file); return r.arrayBuffer(); })
+      .then((b) => main.ctx.decodeAudioData(b));
+    audio.catch(() => buffers.delete(file)); // tenta de novo no próximo toque
+    buffers.set(file, audio);
+  }
+  return buffers.get(file);
+}
+
+function stop() {
+  playTurn++;
+  for (const x of playing) x.src.stop();
+  playing = [];
+}
+
+async function play(id) {
+  const pad = pads.find((p) => p.id === id);
+  if (!pad) return;
+  const again = playing.some((x) => x.id === id);
+  stop(); // só um som por vez
+  if (again) return; // apertar de novo o mesmo pad só para o som
+  const turn = playTurn;
+  let buffer;
+  try { buffer = await loadAudio(pad.file); } catch (e) { return warn(`Não consegui carregar o áudio de "${pad.name}".`); }
+  if (turn !== playTurn) return;
+  for (const o of [main, monitor]) {
+    if (!o.on) continue;
+    const src = o.ctx.createBufferSource();
+    src.buffer = buffer;
+    src.connect(o.gain);
+    const item = { id, src };
+    src.onended = () => { playing = playing.filter((x) => x !== item); };
+    playing.push(item);
+    src.start();
+  }
+}
+
+async function setMic() {
+  const turn = ++micTurn;
+  micNode?.disconnect();
+  micStream?.getTracks().forEach((t) => t.stop());
+  micNode = micStream = null;
+  const cable = isCable({ label: $('out').selectedOptions[0]?.text || '' });
+  $('mic').disabled = !cable;
+  if (!cable || !$('mic').value) return;
+  const stream = await navigator.mediaDevices.getUserMedia({
+    audio: { deviceId: { exact: $('mic').value }, echoCancellation: false, autoGainControl: false },
+  });
+  if (turn !== micTurn) return stream.getTracks().forEach((t) => t.stop());
+  micStream = stream;
+  micNode = main.ctx.createMediaStreamSource(stream);
+  micNode.connect(main.ctx.destination);
+}
+
+async function apply() {
+  warn('');
+  try {
+    await main.ctx.setSinkId($('out').value);
+    monitor.on = $('mon').value !== 'off' && $('mon').value !== $('out').value; // mesma saída tocaria dobrado
+    if (monitor.on) await monitor.ctx.setSinkId($('mon').value);
+    await setMic();
+  } catch (e) { warn(`Não consegui usar esse dispositivo (${e.name}).`); }
+}
+
+async function fillDevices() {
+  const all = await navigator.mediaDevices.enumerateDevices();
+  const real = (d) => d.deviceId && !['default', 'communications'].includes(d.deviceId);
+  const outs = all.filter((d) => d.kind === 'audiooutput' && real(d));
+  const mics = all.filter((d) => d.kind === 'audioinput' && real(d) && !isCable(d));
+  const cable = outs.find((d) => /cable input/i.test(d.label)) || outs.find(isCable);
+  const phone = cable && outs.find((d) => !isCable(d));
+  // Usa a escolha salva; se o dispositivo sumiu, cai no padrão sem apagar a escolha.
+  const fill = (el, first, list, def) => {
+    el.replaceChildren(...first, ...list.map((d) => new Option(d.label || 'Dispositivo sem nome', d.deviceId)));
+    const saved = store.get(el.id, null);
+    el.value = [...el.options].some((o) => o.value === saved) ? saved : def;
+  };
+  fill($('out'), [new Option('Saída padrão do Windows', '')], outs, cable ? cable.deviceId : '');
+  fill($('mon'), [new Option('Não ouvir', 'off'), new Option('Saída padrão do Windows', '')], outs.filter((d) => !isCable(d)), phone ? phone.deviceId : 'off');
+  fill($('mic'), [new Option('Não misturar', '')], mics, '');
+  await apply();
+  if (!cable) warn('Cabo virtual não encontrado. Os sons vão sair na caixa de som, não no microfone. Instale o VB-CABLE para isso.');
+}
+
+function setVolume() { for (const o of [main, monitor]) o.gain.gain.value = Number($('vol').value); }
+$('vol').value = store.get('vol', 0.8);
+$('vol').oninput = () => { setVolume(); store.set('vol', Number($('vol').value)); };
+for (const id of ['out', 'mon', 'mic']) $(id).onchange = () => { store.set(id, $(id).value); apply(); };
+
+// ---- Conexão com os celulares ----
+let peer, conns = new Set(), retry;
+
+function room() {
+  let r = store.get('room', null);
+  if (!r) {
+    // Aleatório e longo: é o que impede outra pessoa de adivinhar o link.
+    r = [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, '0')).join('');
+    store.set('room', r);
+  }
+  return r;
+}
+const link = () => new URL('./#' + room(), location.href).href;
+
+function showLink() {
+  const qr = qrcode(0, 'M');
+  qr.addData(link());
+  qr.make();
+  $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 8, scalable: true });
+}
+
+function showStatus() {
+  const n = conns.size;
+  $('status').textContent = !peer || !peer.open ? 'Conectando…'
+    : n ? `Ativo, com ${n} ${n === 1 ? 'aparelho conectado' : 'aparelhos conectados'}. Deixe esta página aberta.`
+    : 'Ativo. Nenhum aparelho conectado ainda.';
+}
+
+const state = () => ({ t: 'state', pads, audios });
+
+function onMessage(conn, m) {
+  if (!m || typeof m !== 'object') return;
+  if (m.t === 'ping') conn.send({ t: 'pong' });
+  else if (m.t === 'play') play(m.id);
+  else if (m.t === 'stop') stop();
+  else if (m.t === 'edit') {
+    const error = editPad(m);
+    conn.send({ t: 'edited', error: error || '' });
+    if (!error) for (const c of conns) c.send(state());
+  }
+}
+
+function connect() {
+  clearTimeout(retry);
+  const p = peer = new Peer('launchpad-' + room());
+  const again = (ms) => { clearTimeout(retry); retry = setTimeout(connect, ms); };
+  p.on('open', () => { warn(''); showStatus(); });
+  p.on('connection', (conn) => {
+    let seen = Date.now();
+    const watch = setInterval(() => { if (Date.now() - seen > 40000) gone(); }, 10000);
+    const gone = () => { clearInterval(watch); conns.delete(conn); conn.close(); showStatus(); };
+    conn.on('open', () => { conns.add(conn); conn.send(state()); showStatus(); });
+    conn.on('data', (m) => { seen = Date.now(); onMessage(conn, m); });
+    conn.on('close', gone);
+    conn.on('error', gone);
+  });
+  // Sem o servidor de encontro, quem já está conectado continua; só novos aparelhos esperam.
+  p.on('disconnected', () => {
+    if (p !== peer || p.destroyed) return;
+    showStatus();
+    clearTimeout(retry);
+    retry = setTimeout(() => { if (p === peer && !p.destroyed && p.disconnected) p.reconnect(); }, 3000);
+  });
+  p.on('error', (e) => {
+    if (p !== peer) return;
+    if (e.type === 'unavailable-id') warn('Esta página já está ativa em outra aba. Feche a outra; vou tentar de novo sozinho.');
+    else if (e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error') warn('Sem conexão com a internet ou com o serviço de encontro. Tentando de novo…');
+    else return;
+    if (p.destroyed || !conns.size) { p.destroy(); again(5000); }
+    else if (p.disconnected) { clearTimeout(retry); retry = setTimeout(() => { if (p === peer && p.disconnected) p.reconnect(); }, 5000); }
+    showStatus();
+  });
+  showStatus();
+}
+
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(link()); $('copy').textContent = 'Link copiado'; } catch (e) { prompt('Copie o link:', link()); }
+  setTimeout(() => { $('copy').textContent = 'Copiar link'; }, 2000);
+};
+$('renew').onclick = () => {
+  if (!confirm('Trocar o link desconecta todos os aparelhos. Eles vão precisar ler o novo código. Trocar?')) return;
+  store.set('room', null);
+  for (const c of conns) c.close();
+  conns.clear();
+  const old = peer;
+  showLink();
+  connect();
+  old.destroy();
+};
+
+$('start').onclick = async () => {
+  if (!window.isSecureContext) return warn('Esta página precisa ser aberta por https.');
+  if (!AudioContext.prototype.setSinkId) return warn('Este navegador não deixa escolher a saída de som. No PC, use Chrome ou Edge atualizado.');
+  $('start').disabled = true;
+  main ||= makeOutput();
+  monitor ||= makeOutput();
+  setVolume();
+  try { await loadPads(); } catch (e) {
+    $('start').disabled = false;
+    return warn('Não consegui carregar os pads. Confira a internet e clique em Ativar de novo.');
+  }
+  let denied = false;
+  try {
+    // A permissão também libera os nomes dos dispositivos.
+    (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks().forEach((t) => t.stop());
+  } catch (e) { denied = true; }
+  $('start').hidden = true;
+  $('cfg').hidden = false;
+  showLink();
+  await fillDevices();
+  navigator.mediaDevices.ondevicechange = fillDevices;
+  connect();
+  if (denied) $('status').insertAdjacentHTML('afterend', '<p>Sem acesso ao microfone, não consigo listar os dispositivos. Libere no cadeado da barra de endereço e recarregue.</p>');
+};
+</script>
+</body>
+</html>

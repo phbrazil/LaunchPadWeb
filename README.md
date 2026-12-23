@@ -1,84 +1,39 @@
-# Launchpad
+# Launchpad (versão GitHub Pages)
 
-Aperte um botão no navegador do celular (ou de outro PC na mesma rede) e o som sai pelo microfone do PC.
+Aperte um botão no celular e o som sai pelo microfone do PC. Esta versão roda direto do site, sem servidor local. A versão que roda no próprio PC está na branch `master`.
 
-## Subir o app
+- **PC:** https://phbrazil.github.io/LaunchPadWeb/player.html
+- **Celular:** leia o QR code que aparece na página do PC
 
-Dê dois cliques em `iniciar.bat`. Ele sobe o app e abre a página `/player` no navegador. Para desligar, feche a janela preta.
+## Preparar (só na primeira vez)
 
-Ou, pelo PowerShell, na pasta do projeto:
-
-```powershell
-node server.js
-```
-
-Deixe a janela aberta. Para parar, aperte `Ctrl+C`.
-
-O terminal mostra os dois endereços que você vai usar:
-
-- **No PC:** `http://localhost:3000/player`
-- **No celular:** `http://IP-DO-PC:3000` (por exemplo, `http://192.168.1.122:3000`)
-
-## Instalar (só na primeira vez)
-
-1. Instale o [Node.js](https://nodejs.org), versão 14 ou mais nova. Não precisa de `npm install`.
-2. Instale o [VB-CABLE](https://vb-audio.com/Cable) como administrador e reinicie o PC.
-3. Coloque os áudios na pasta `audios` do projeto (mp3, wav, ogg, m4a ou flac).
-
-## Usar (toda vez)
-
-1. Suba o app com o comando acima.
-2. No PC, abra `http://localhost:3000/player` no Chrome ou Edge, clique em **Ativar** e permita o microfone.
-3. Confira as opções da página:
+1. No PC, instale o [VB-CABLE](https://vb-audio.com/Cable) como administrador e reinicie.
+2. No Chrome ou Edge do PC, abra a página do PC, clique em **Ativar** e permita o microfone.
+3. Confira as opções. Elas ficam salvas neste navegador:
    - **Enviar os sons para:** CABLE Input
    - **Ouvir também em:** seu fone
-   - **Misturar minha voz:** seu microfone real, se quiser falar junto com os sons
-4. No Discord ou no jogo, escolha **CABLE Output** como microfone.
-5. No celular, abra o endereço da rede e aperte os pads.
+   - **Misturar minha voz:** seu microfone real
+4. No celular, leia o QR code e salve o link nos favoritos ou na tela de início.
+5. No Discord ou no jogo, escolha **CABLE Output** como microfone.
 
-Deixe a aba do `/player` aberta: é ela que toca os sons. Ao recarregar, clique em **Ativar** de novo e confira as opções, porque elas voltam ao padrão.
+## Usar
 
-## Pads
+1. No PC, abra a página e clique em **Ativar**. Deixe a aba aberta.
+2. No celular, abra o link salvo e aperte os pads.
 
-- Um toque toca o som. Outro toque no mesmo pad para.
-- Tocar outro pad para o som anterior.
-- **Parar tudo** interrompe o som.
-- O lápis muda o nome do pad e o áudio.
-- No teclado, `1` a `9` acionam os pads e `Esc` para tudo.
+Um toque toca, outro no mesmo pad para, e outro pad troca o som.
 
-## Problemas comuns
+## Bom saber
 
-| Problema | O que fazer |
-| --- | --- |
-| Erro `EADDRINUSE` ao subir | O app já está rodando. Use o que está aberto ou feche a outra janela. |
-| O celular não abre a página | Confira se está na mesma rede e se o firewall do Windows libera o Node em redes privadas. O IP do PC também pode ter mudado: veja o endereço no terminal. |
-| "Nenhum PC tocando" | Abra o `/player` no PC e clique em **Ativar**. |
-| O som sai na caixa, não no microfone | No `/player`, escolha **CABLE Input**. No Discord ou jogo, escolha **CABLE Output**. |
-| O Discord corta os sons | Desligue a supressão de ruído nas configurações de voz. |
-| Os dispositivos não aparecem no `/player` | Permita o microfone no cadeado da barra de endereço e recarregue. |
+- Quem tiver o link do QR code consegue tocar sons no seu PC. O botão **Trocar link** invalida o anterior.
+- Nomes e áudios editados pelo lápis ficam salvos no navegador do PC. Limpar os dados do site apaga as edições e troca o link.
+- Precisa de internet para abrir as páginas e conectar. O encontro entre os aparelhos usa o servidor público do [PeerJS](https://peerjs.com); os toques vão direto entre eles sempre que a rede permite.
+- Se o celular não conectar, confira se a página do PC está ativa e se os dois não estão em um Wi-Fi de convidados.
 
-## Configuração
+## Adicionar sons
 
-Para usar outra pasta de áudios ou outra porta, defina antes de subir:
+1. Coloque o arquivo na pasta `audios`.
+2. Acrescente o nome dele em `audios.json`.
+3. Faça commit e push nesta branch, recarregue a página do PC e escolha o som pelo lápis do pad.
 
-```powershell
-$env:AUDIO_DIR = "D:\Sons"; $env:PORT = "4000"; node server.js
-```
-
-## Arquivos
-
-| Arquivo | Função |
-| --- | --- |
-| `iniciar.bat` | Sobe o app com dois cliques |
-| `server.js` | Servidor e comunicação entre os aparelhos |
-| `storage.js` | Onde ficam os pads e os áudios |
-| `audios/` | Os arquivos de áudio |
-| `pads.json` | Nome, cor e áudio de cada pad |
-| `public/index.html` | Tela com os 9 pads |
-| `public/player.html` | Página do PC que toca os sons |
-
-## Antes de colocar na internet
-
-- **Banco com base64:** troque as funções de `storage.js`. As telas não mudam.
-- **HTTPS:** o `/player` precisa dele fora do `localhost`.
-- **Login:** ainda não existe. Sem ele, qualquer pessoa com o link toca e edita os pads.
+Os nomes, cores e áudios iniciais dos 9 pads estão em `pads.json`.
