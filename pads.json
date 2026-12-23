@@ -1,0 +1,56 @@
+[
+  {
+    "id": 1,
+    "name": "Ai cachorro",
+    "color": "#ff6b6b",
+    "file": "ai-cachorro-estourado.mp3"
+  },
+  {
+    "id": 2,
+    "name": "Ai chavinho",
+    "color": "#ff9f43",
+    "file": "ai-chavinho-completo.mp3"
+  },
+  {
+    "id": 3,
+    "name": "Ain Nobru apelão",
+    "color": "#ffd93d",
+    "file": "ain-nobru-apelao.mp3"
+  },
+  {
+    "id": 4,
+    "name": "Bolsonaro",
+    "color": "#8bd450",
+    "file": "bolsonaro-quer-comer-meu-c.mp3"
+  },
+  {
+    "id": 5,
+    "name": "Cala a boca",
+    "color": "#2ed3a2",
+    "file": "cala-a-boca-puta_HhGAK6D.mp3"
+  },
+  {
+    "id": 6,
+    "name": "La policia",
+    "color": "#3ec6f0",
+    "file": "la-policia.mp3"
+  },
+  {
+    "id": 7,
+    "name": "Lula tira",
+    "color": "#7fa6ff",
+    "file": "lula-tira.mp3"
+  },
+  {
+    "id": 8,
+    "name": "Lula vai todo mundo",
+    "color": "#b691ff",
+    "file": "lula-vai-todo-mindo-se-fdr.mp3"
+  },
+  {
+    "id": 9,
+    "name": "Me mata de uma vez",
+    "color": "#ff8ac4",
+    "file": "me-mata-de-uma-vez.mp3"
+  }
+]

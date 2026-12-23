@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launchpad: saída de som</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 16px; background: #17181c; color: #f1f1f3; font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 480px; margin: auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p { color: #b9bbc4; margin: 0 0 20px; }
+  label { display: block; margin-bottom: 18px; }
+  small { display: block; color: #b9bbc4; }
+  select, input { display: block; width: 100%; margin-top: 6px; font: inherit; }
+  select { padding: 10px; border-radius: 8px; border: 1px solid #50535f; background: #202228; color: inherit; }
+  button { font: inherit; font-weight: 600; padding: 12px 20px; border: 0; border-radius: 8px; background: #f1f1f3; color: #17181c; cursor: pointer; }
+  :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  #warn { color: #ffd08a; } #warn:empty { display: none; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Saída de som</h1>
+  <p id="status" role="status">Deixe esta página aberta no PC que vai tocar os sons.</p>
+  <p id="warn" role="alert"></p>
+  <button id="start">Ativar</button>
+  <div id="cfg" hidden>
+    <label>Enviar os sons para
+      <small>Para sair como microfone, escolha CABLE Input.</small>
+      <select id="out"></select></label>
+    <label>Ouvir também em
+      <small>Seu fone, para você escutar o que tocou.</small>
+      <select id="mon"></select></label>
+    <label>Misturar minha voz
+      <small>Seu microfone real. Funciona só com o cabo virtual, para não dar microfonia.</small>
+      <select id="mic"></select></label>
+    <label>Volume dos sons <input id="vol" type="range" min="0" max="1" step="0.01" value="0.8"></label>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const isCable = (d) => /cable|voicemeeter/i.test(d.label);
+const buffers = new Map(); // id -> { file, promise do áudio decodificado }
+let main, monitor, micStream, micNode, micTurn = 0, playing = [];
+
+const warn = (t) => { $('warn').textContent = t; };
+
+function makeOutput() {
+  const ctx = new AudioContext({ latencyHint: 'interactive' });
+  const gain = ctx.createGain();
+  gain.connect(ctx.destination);
+  return { ctx, gain, on: true };
+}
+
+function loadPads(pads) {
+  for (const p of pads) {
+    if (buffers.get(p.id)?.file === p.file) continue;
+    const audio = fetch(`/audio/${p.id}`)
+      .then((r) => { if (!r.ok) throw new Error(); return r.arrayBuffer(); })
+      .then((b) => main.ctx.decodeAudioData(b));
+    audio.catch(() => { buffers.delete(p.id); warn(`Não consegui carregar o áudio de "${p.name}".`); });
+    buffers.set(p.id, { file: p.file, audio });
+  }
+}
+
+function stop() {
+  for (const x of playing) x.src.stop();
+  playing = [];
+}
+
+async function play(id) {
+  const buffer = await buffers.get(id)?.audio.catch(() => null);
+  if (!buffer) return warn('O áudio deste pad não está disponível.');
+  const again = playing.some((x) => x.id === id);
+  stop(); // só um som por vez
+  if (again) return; // apertar de novo o mesmo pad só para o som
+  for (const o of [main, monitor]) {
+    if (!o.on) continue;
+    const src = o.ctx.createBufferSource();
+    src.buffer = buffer;
+    src.connect(o.gain);
+    const item = { id, src };
+    src.onended = () => { playing = playing.filter((x) => x !== item); };
+    playing.push(item);
+    src.start();
+  }
+}
+
+async function setMic() {
+  const turn = ++micTurn;
+  micNode?.disconnect();
+  micStream?.getTracks().forEach((t) => t.stop());
+  micNode = micStream = null;
+  const cable = isCable({ label: $('out').selectedOptions[0]?.text || '' });
+  $('mic').disabled = !cable;
+  if (!cable || !$('mic').value) return;
+  const stream = await navigator.mediaDevices.getUserMedia({
+    audio: { deviceId: { exact: $('mic').value }, echoCancellation: false, autoGainControl: false },
+  });
+  if (turn !== micTurn) return stream.getTracks().forEach((t) => t.stop());
+  micStream = stream;
+  micNode = main.ctx.createMediaStreamSource(stream);
+  micNode.connect(main.ctx.destination);
+}
+
+async function apply() {
+  warn('');
+  try {
+    await main.ctx.setSinkId($('out').value);
+    monitor.on = $('mon').value !== 'off' && $('mon').value !== $('out').value; // mesma saída tocaria dobrado
+    if (monitor.on) await monitor.ctx.setSinkId($('mon').value);
+    await setMic();
+  } catch (e) { warn(`Não consegui usar esse dispositivo (${e.name}).`); }
+}
+
+async function fillDevices() {
+  const all = await navigator.mediaDevices.enumerateDevices();
+  const real = (d) => d.deviceId && !['default', 'communications'].includes(d.deviceId);
+  const outs = all.filter((d) => d.kind === 'audiooutput' && real(d));
+  const mics = all.filter((d) => d.kind === 'audioinput' && real(d) && !isCable(d));
+  const fill = (el, first, list) => {
+    const old = el.value;
+    el.replaceChildren(...first, ...list.map((d) => new Option(d.label || 'Dispositivo sem nome', d.deviceId)));
+    if ([...el.options].some((o) => o.value === old)) el.value = old;
+  };
+  const firstTime = !$('out').options.length;
+  fill($('out'), [new Option('Saída padrão do Windows', '')], outs);
+  fill($('mon'), [new Option('Não ouvir', 'off'), new Option('Saída padrão do Windows', '')], outs.filter((d) => !isCable(d)));
+  fill($('mic'), [new Option('Não misturar', '')], mics);
+  const cable = outs.find((d) => /cable input/i.test(d.label)) || outs.find(isCable);
+  if (firstTime && cable) {
+    $('out').value = cable.deviceId;
+    const phone = outs.find((d) => !isCable(d));
+    if (phone) $('mon').value = phone.deviceId;
+  }
+  await apply();
+  if (!cable) warn('Cabo virtual não encontrado. Os sons vão sair na caixa de som, não no microfone. Instale o VB-CABLE para isso.');
+}
+
+$('start').onclick = async () => {
+  if (!window.isSecureContext) return warn('Abra esta página no próprio PC, por http://localhost:3000/player.');
+  if (!AudioContext.prototype.setSinkId) return warn('Este navegador não deixa escolher a saída de som. Use Chrome ou Edge atualizado.');
+  $('start').disabled = true;
+  main = makeOutput();
+  monitor = makeOutput();
+  setVolume();
+  let denied = false;
+  try {
+    // A permissão também libera os nomes dos dispositivos.
+    (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks().forEach((t) => t.stop());
+  } catch (e) { denied = true; }
+  $('start').hidden = true;
+  $('cfg').hidden = false;
+  await fillDevices();
+  if (denied) warn('Sem acesso ao microfone, não consigo listar os dispositivos. Libere no cadeado da barra de endereço e recarregue.');
+  navigator.mediaDevices.ondevicechange = fillDevices;
+
+  const ev = new EventSource('/events?role=player');
+  ev.addEventListener('pads', (e) => loadPads(JSON.parse(e.data)));
+  ev.addEventListener('play', (e) => play(JSON.parse(e.data).id));
+  ev.addEventListener('stop', () => stop());
+  ev.onopen = () => { $('status').textContent = 'Ativo. Deixe esta página aberta.'; };
+  ev.onerror = () => { $('status').textContent = 'Sem conexão, tentando de novo…'; };
+};
+
+function setVolume() { for (const o of [main, monitor]) o.gain.gain.value = Number($('vol').value); }
+$('vol').oninput = setVolume;
+for (const id of ['out', 'mon', 'mic']) $(id).onchange = apply;
+</script>
+</body>
+</html>

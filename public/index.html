@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launchpad</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; padding: 16px; background: #17181c; color: #f1f1f3;
+    font: 16px/1.4 "Segoe UI", system-ui, sans-serif;
+    display: flex; flex-direction: column; align-items: center; gap: 16px;
+  }
+  header, #grid, #msg { width: min(100%, 640px); }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  h1 { font-size: 20px; margin: 0; }
+  #status { font-size: 14px; color: #b9bbc4; }
+  button, input, select { font: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .btn { border: 1px solid #50535f; background: #282a31; color: inherit; border-radius: 8px; padding: 10px 16px; min-height: 44px; }
+  .btn.main { background: #f1f1f3; color: #17181c; border-color: #f1f1f3; }
+  #grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  /* padding-top em vez de aspect-ratio: funciona em navegador antigo */
+  .cell { position: relative; padding-top: 100%; }
+  .pad {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; border-radius: 14px; background: var(--c); color: #17181c;
+    padding: 40px 8px 12px; font-weight: 600; font-size: 14px; font-size: clamp(13px, 3.4vw, 19px); line-height: 1.2;
+    overflow: hidden; overflow-wrap: anywhere; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  }
+  .pad.hit { transform: scale(.95); filter: brightness(1.25); }
+  .edit {
+    position: absolute; top: 0; right: 0; width: 44px; height: 44px; border: 0; background: none;
+    color: #17181c; display: grid; place-items: center; border-radius: 14px;
+  }
+  #msg { min-height: 24px; margin: 0; color: #ffd08a; }
+  /* div em vez de <dialog>: navegador antigo mostraria o formulário sempre aberto */
+  #dlg { display: none; position: fixed; top: 0; right: 0; bottom: 0; left: 0; padding: 16px; overflow: auto; background: #17181c; }
+  .editing #dlg { display: block; }
+  .editing header, .editing #grid, .editing #msg { visibility: hidden; }
+  #form { max-width: 400px; margin: 10vh auto 0; border: 1px solid #50535f; border-radius: 14px; background: #202228; padding: 20px; }
+  #dlg h2 { margin: 0 0 16px; font-size: 18px; }
+  label { display: block; margin-bottom: 16px; }
+  input, select { display: block; width: 100%; margin-top: 6px; padding: 10px; border-radius: 8px; border: 1px solid #50535f; background: #17181c; color: inherit; }
+  .row { text-align: right; }
+  .row .btn { margin-left: 10px; }
+  /* Em tela pequena o lápis ocupa menos, para não ser tocado sem querer */
+  @media (max-width: 480px), (max-height: 480px) {
+    .edit { width: 32px; height: 32px; }
+    .pad { padding: 28px 6px 6px; font-size: 12px; }
+    #grid { gap: 8px; }
+  }
+  @media (max-width: 480px) { #grid { max-width: 276px; } }
+  /* Celular deitado: pads mais baixos, para os 9 caberem sem rolar */
+  @media (max-height: 480px) and (orientation: landscape) {
+    body { padding: 10px 16px; gap: 10px; }
+    .cell { padding-top: 0; height: calc((100vh - 130px) / 3); min-height: 56px; }
+    .pad { padding: 6px 32px; }
+  }
+  #err { color: #ff9c9c; margin: 0 0 12px; }
+  #err:empty { display: none; }
+  @media (prefers-reduced-motion: reduce) { .pad.hit { transform: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Launchpad</h1><div id="status" role="status">Conectando…</div></div>
+  <button class="btn" id="stop">Parar tudo</button>
+</header>
+<main id="grid"></main>
+<p id="msg" role="alert"></p>
+
+<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+  <form id="form">
+    <h2 id="dlgTitle">Editar pad</h2>
+    <label>Nome <input id="name" maxlength="40" required autocomplete="off"></label>
+    <label>Áudio <select id="file"></select></label>
+    <p id="err" role="alert"></p>
+    <div class="row">
+      <button type="button" class="btn" id="cancel">Cancelar</button>
+      <button class="btn main">Salvar</button>
+    </div>
+  </form>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let pads = [], editing = null;
+
+function fill(el, children) {
+  el.textContent = '';
+  children.forEach((c) => el.appendChild(c));
+}
+function closeEdit() {
+  editing = null;
+  document.body.classList.remove('editing');
+}
+
+async function api(method, url, body = {}) {
+  const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error);
+  return data;
+}
+
+async function play(id) {
+  const el = document.querySelector(`[data-pad="${id}"]`);
+  if (!el) return;
+  el.classList.add('hit');
+  setTimeout(() => el.classList.remove('hit'), 130);
+  try {
+    const { players } = await api('POST', `/api/pads/${id}/play`);
+    $('msg').textContent = players ? '' : 'Nenhum PC está tocando. Abra localhost:3000/player no PC e clique em Ativar.';
+  } catch (e) { $('msg').textContent = 'Não consegui falar com o servidor.'; }
+}
+
+function render() {
+  fill($('grid'), pads.map((p) => {
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    const pad = document.createElement('button');
+    pad.className = 'pad';
+    pad.dataset.pad = p.id;
+    pad.style.setProperty('--c', p.color);
+    pad.textContent = p.name;
+    // pointerdown toca no toque, sem esperar soltar; click com detail 0 é o teclado.
+    pad.onpointerdown = (e) => { if (e.button === 0) play(p.id); };
+    pad.onclick = (e) => { if (e.detail === 0 || !window.PointerEvent) play(p.id); };
+    const edit = document.createElement('button');
+    edit.className = 'edit';
+    edit.setAttribute('aria-label', `Editar ${p.name}`);
+    edit.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>';
+    edit.onclick = () => openEdit(p);
+    cell.appendChild(pad);
+    cell.appendChild(edit);
+    return cell;
+  }));
+}
+
+async function openEdit(p) {
+  try {
+    const audios = await (await fetch('/api/audios')).json();
+    if (!Array.isArray(audios)) throw new Error(audios.error);
+    editing = p.id;
+    $('name').value = p.name;
+    fill($('file'), audios.map((f) => new Option(f, f, false, f === p.file)));
+    $('err').textContent = '';
+    document.body.classList.add('editing');
+    $('name').select();
+  } catch (e) { $('msg').textContent = 'Não consegui ler a pasta de áudios.'; }
+}
+
+$('form').onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    await api('PUT', `/api/pads/${editing}`, { name: $('name').value, file: $('file').value });
+    closeEdit();
+  } catch (err) { $('err').textContent = err.message; }
+};
+$('cancel').onclick = closeEdit;
+$('stop').onclick = () => api('POST', '/api/stop').catch(() => { $('msg').textContent = 'Não consegui falar com o servidor.'; });
+
+addEventListener('keydown', (e) => {
+  if (editing !== null) {
+    if (e.key === 'Escape') closeEdit();
+    return;
+  }
+  if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (/^[1-9]$/.test(e.key)) play(Number(e.key));
+  if (e.key === 'Escape') $('stop').click();
+});
+
+const ev = new EventSource('/events');
+ev.addEventListener('pads', (e) => { pads = JSON.parse(e.data); render(); });
+ev.addEventListener('players', (e) => {
+  const on = Number(e.data) > 0;
+  $('status').textContent = on ? 'PC pronto para tocar' : 'Nenhum PC tocando';
+  if (on) $('msg').textContent = '';
+});
+ev.onerror = () => { $('status').textContent = 'Sem conexão, tentando de novo…'; };
+</script>
+</body>
+</html>
