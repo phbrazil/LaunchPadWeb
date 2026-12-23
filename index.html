@@ -183,36 +183,60 @@ function onMessage(m) {
   }
 }
 
+const WAIT = 20000; // celular ou rede lenta pode demorar; recomeçar cedo demais nunca conecta
+let found = false, ready = false, failedAt = 0;
+
 function connect() {
   if (peer) peer.destroy();
   conn = null;
+  found = ready = false;
+  failedAt = 0;
   startedAt = Date.now();
-  $('status').textContent = 'Procurando o PC…';
+  $('status').textContent = 'Conectando ao serviço…';
   const p = peer = new Peer();
   p.on('open', () => {
-    if (p !== peer) return;
+    if (p !== peer || conn) return;
+    startedAt = Date.now();
+    $('status').textContent = 'Procurando o PC…';
     const c = conn = p.connect('launchpad-' + room, { reliable: true, serialization: 'json' });
-    c.on('data', (m) => { if (c === conn) onMessage(m); });
+    const pc = c.peerConnection;
+    if (pc) pc.addEventListener('signalingstatechange', () => {
+      if (c !== conn || !pc.remoteDescription) return;
+      found = true; // o PC respondeu; falta abrir o caminho direto
+      if (!ready) $('status').textContent = 'PC encontrado, conectando…';
+    });
+    c.on('data', (m) => { if (c === conn) { ready = true; onMessage(m); } });
     c.on('close', () => { if (c === conn) lost(); });
     c.on('error', () => { if (c === conn) lost(); });
   });
   p.on('error', (e) => {
-    if (p !== peer || online()) return;
+    if (p !== peer || online() || failedAt) return;
     lost();
-    if (e.type === 'peer-unavailable') $('status').textContent = 'PC não encontrado. Tentando de novo…';
+    if (e.type === 'peer-unavailable') {
+      $('status').textContent = 'PC não encontrado. Tentando de novo…';
+      $('msg').textContent = 'Abra a página do PC e clique em Ativar. Se ela já está ativa, leia o QR code de novo.';
+    }
   });
 }
 function lost() {
-  conn = null;
+  if (failedAt) return;
+  failedAt = Date.now();
   $('status').textContent = 'Sem conexão, tentando de novo…';
+  if (ready) return;
+  $('msg').textContent = found
+    ? 'O PC respondeu, mas a rede bloqueou a conexão direta. Use o mesmo Wi-Fi do PC, sem VPN e sem rede de convidados.'
+    : conn ? 'O PC não respondeu.'
+    : 'Não consegui falar com o serviço de conexão. Confira a internet deste aparelho.';
 }
 
 // Uma verificação só cuida de tudo: queda, PC fechado e celular que voltou do bloqueio.
 function check() {
   if (document.hidden) return;
   const now = Date.now();
-  if (online() && now - lastSeen < 10000) return conn.send({ t: 'ping' });
-  if (now - startedAt > (conn ? 15000 : 4000)) connect();
+  if (failedAt) { if (now - failedAt > 3000) connect(); return; }
+  if (online() && ready && now - lastSeen < 10000) return conn.send({ t: 'ping' });
+  if (ready) return connect();
+  if (now - startedAt > WAIT) lost();
 }
 
 fetch('pads.json').then((r) => r.json()).then((d) => { if (!pads.length) { pads = d; render(); } }).catch(() => {});
