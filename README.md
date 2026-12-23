@@ -30,6 +30,10 @@ Um toque toca, outro no mesmo pad para, e outro pad troca o som.
 - Precisa de internet para abrir as páginas e conectar. O encontro entre os aparelhos usa o servidor público do [PeerJS](https://peerjs.com); os toques vão direto entre eles sempre que a rede permite.
 - Se o celular não conectar, confira se a página do PC está ativa e se os dois não estão em um Wi-Fi de convidados.
 
+## Versão
+
+O rodapé das páginas mostra a versão em uso, o que ajuda a perceber se o navegador guardou uma antiga. A cada publicação, atualize o número e a data no `<footer>` de `index.html` e `player.html`.
+
 ## Adicionar sons
 
 1. Coloque o arquivo na pasta `audios`.
