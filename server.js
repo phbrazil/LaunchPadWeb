@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const http = require('http');
 const fs = require('fs');
 const os = require('os');
@@ -6,9 +7,20 @@ const storage = require('./storage');
 
 const PORT = Number(process.env.PORT) || 3000;
 const PAGES = { '/': 'index.html', '/player': 'player.html' };
-const clients = new Set(); // conexões abertas: { res, player }
+const clients = new Set(); // conexões abertas: { res, player, version }
 
 const playerCount = () => [...clients].filter((c) => c.player).length;
+
+// Uma aba do /player aberta há tempos se reconecta com o código antigo.
+// A versão enviada por ela permite avisar que precisa ser recarregada.
+const playerHtml = () => fs.readFileSync(path.join(__dirname, 'public', 'player.html'), 'utf8');
+const playerVersion = () => crypto.createHash('sha1').update(playerHtml()).digest('hex').slice(0, 10);
+
+function announcePlayers() {
+  const version = playerVersion();
+  broadcast('players', playerCount());
+  broadcast('outdated', [...clients].filter((c) => c.player && c.version !== version).length);
+}
 
 function broadcast(event, data) {
   for (const c of clients) c.res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
@@ -44,19 +56,20 @@ async function handle(req, res) {
 
   if (req.method === 'GET' && PAGES[url.pathname]) {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+    if (url.pathname === '/player') return res.end(playerHtml().replace('__VERSION__', playerVersion()));
     return fs.createReadStream(path.join(__dirname, 'public', PAGES[url.pathname])).pipe(res);
   }
 
   if (route === 'GET /events') {
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' });
-    const client = { res, player: url.searchParams.get('role') === 'player' };
+    const client = { res, player: url.searchParams.get('role') === 'player', version: url.searchParams.get('v') };
     clients.add(client);
     req.on('close', () => {
       clients.delete(client);
-      broadcast('players', playerCount());
+      announcePlayers();
     });
     res.write(`event: pads\ndata: ${JSON.stringify(await storage.listPads())}\n\n`);
-    return broadcast('players', playerCount());
+    return announcePlayers();
   }
 
   if (route === 'GET /api/audios') return json(res, 200, await storage.listAudios());

@@ -177,6 +177,9 @@ ev.addEventListener('players', (e) => {
   $('status').textContent = on ? 'PC pronto para tocar' : 'Nenhum PC tocando';
   if (on) $('msg').textContent = '';
 });
+ev.addEventListener('outdated', (e) => {
+  if (Number(e.data) > 0) $('msg').textContent = 'A página /player do PC está desatualizada. Recarregue-a no PC e clique em Ativar.';
+});
 ev.onerror = () => { $('status').textContent = 'Sem conexão, tentando de novo…'; };
 </script>
 </body>

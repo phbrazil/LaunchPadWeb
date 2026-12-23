@@ -157,7 +157,7 @@ $('start').onclick = async () => {
   if (denied) warn('Sem acesso ao microfone, não consigo listar os dispositivos. Libere no cadeado da barra de endereço e recarregue.');
   navigator.mediaDevices.ondevicechange = fillDevices;
 
-  const ev = new EventSource('/events?role=player');
+  const ev = new EventSource('/events?role=player&v=__VERSION__');
   ev.addEventListener('pads', (e) => loadPads(JSON.parse(e.data)));
   ev.addEventListener('play', (e) => play(JSON.parse(e.data).id));
   ev.addEventListener('stop', () => stop());
