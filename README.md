@@ -2,7 +2,7 @@
 
 Aperte um botão no celular e o som sai pelo microfone do PC. Esta versão roda direto do site, sem servidor local. A versão que roda no próprio PC está na branch `master`.
 
-- **PC:** https://phbrazil.github.io/LaunchPadWeb/player.html
+- **PC:** https://travamente.com.br
 - **Celular:** leia o QR code que aparece na página do PC
 
 ## Preparar (só na primeira vez)
