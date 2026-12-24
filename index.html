@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Launchpad</title>
+<!-- Aberto pela Tela de Início do iPhone, roda sem as barras do Safari. Sem manifest de
+     propósito: com ele, o ícone perderia o código do QR que vai no fim do endereço. -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Launchpad">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#17181c">
 <style>
   * { box-sizing: border-box; }
   body {
@@ -33,6 +40,12 @@
     position: absolute; top: 0; right: 0; width: 44px; height: 44px; border: 0; background: none;
     color: #17181c; display: grid; place-items: center; border-radius: 14px;
   }
+  #full { padding: 0; width: 44px; margin-right: 8px; vertical-align: top; }
+  #full svg { display: block; margin: auto; }
+  #tip { width: min(100%, 640px); font-size: 14px; color: #b9bbc4; }
+  #tip button { border: 0; background: none; color: #f1f1f3; text-decoration: underline; padding: 8px; }
+  .editing #tip { visibility: hidden; }
+  [hidden] { display: none !important; }
   footer { margin-top: auto; font-size: 13px; color: #b9bbc4; }
   .editing footer { visibility: hidden; }
   #msg a { color: inherit; }
@@ -68,12 +81,15 @@
 <body>
 <header>
   <div><h1>Launchpad</h1><div id="status" role="status">Conectando…</div></div>
-  <button class="btn" id="stop">Parar tudo</button>
+  <div style="white-space: nowrap">
+    <button class="btn" id="full" aria-label="Tela cheia" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button class="btn" id="stop">Parar tudo</button>
+  </div>
 </header>
 <main id="grid"></main>
 <p id="msg" role="alert"></p>
+<div id="tip" hidden>Para usar em tela cheia no iPhone: toque em Compartilhar, depois em Adicionar à Tela de Início, e abra pelo ícone.<button id="tipOk">Entendi</button></div>
 
-<footer>Versão 1.8 · 23/12/2026</footer>
+<footer>Versão 1.9 · 23/12/2026</footer>
 
 <div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
   <form id="form">
@@ -236,6 +252,45 @@ if (room) {
   $('msg').innerHTML = 'No PC, abra a <a href="player.html">página de saída de som</a> e clique em Ativar. No celular, leia o QR code que aparece lá.';
 }
 addEventListener('hashchange', () => location.reload());
+
+// ---- Tela cheia no celular ----
+// O navegador só permite depois de um toque, então entra no primeiro. Se a pessoa sair,
+// não insiste: fica o botão no topo.
+const root = document.documentElement;
+const goFull = root.requestFullscreen || root.webkitRequestFullscreen;
+const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+const canFull = !!goFull && (document.fullscreenEnabled || document.webkitFullscreenEnabled);
+const isPhone = matchMedia('(pointer: coarse)').matches;
+const installed = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+
+function enterFull() {
+  try {
+    const p = goFull.call(root);
+    if (p && p.catch) p.catch(() => {});
+  } catch (e) { /* recusado: o botão continua disponível */ }
+}
+function showFull() { $('full').hidden = isFull(); }
+
+if (isPhone && !installed && canFull) {
+  showFull();
+  document.addEventListener('fullscreenchange', showFull);
+  document.addEventListener('webkitfullscreenchange', showFull);
+  $('full').onclick = enterFull;
+  if (room) {
+    document.addEventListener('click', function first(e) {
+      document.removeEventListener('click', first);
+      if (!isFull() && !e.target.closest('.edit, #full')) enterFull();
+    });
+  }
+} else if (isPhone && !installed && room && /iPhone|iPod/.test(navigator.userAgent)) {
+  let seen = false;
+  try { seen = localStorage.getItem('launchpad.tip') === '1'; } catch (e) { /* sem armazenamento */ }
+  $('tip').hidden = seen;
+  $('tipOk').onclick = () => {
+    $('tip').hidden = true;
+    try { localStorage.setItem('launchpad.tip', '1'); } catch (e) { /* sem armazenamento */ }
+  };
+}
 
 // Mantém a tela acesa enquanto a página está visível. O navegador solta a trava ao
 // trocar de aba, e alguns só aceitam depois de um toque: por isso pede em cada ocasião.
