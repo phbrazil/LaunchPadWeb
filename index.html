@@ -58,6 +58,12 @@
   #tip button { border: 0; background: none; color: #f1f1f3; text-decoration: underline; padding: 8px; }
   .editing #tip { visibility: hidden; }
   [hidden] { display: none !important; }
+  #needPc { width: min(100%, 440px); margin-top: 8vh; }
+  #needPc h2 { font-size: 24px; line-height: 1.25; margin: 0 0 20px; }
+  #needPc ol { margin: 0 0 24px; padding-left: 24px; }
+  #needPc li { margin-bottom: 12px; }
+  #needPc a { color: #b9bbc4; font-size: 14px; }
+  #host { overflow-wrap: anywhere; }
   footer { margin-top: auto; font-size: 13px; color: #b9bbc4; }
   .editing footer { visibility: hidden; }
   #msg a { color: inherit; }
@@ -97,11 +103,20 @@
     <button class="btn" id="full" aria-label="Tela cheia" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button class="btn" id="stop">Parar tudo</button>
   </div>
 </header>
+<section id="needPc" hidden>
+  <h2>Abra esta página no computador primeiro</h2>
+  <ol>
+    <li>No computador, abra <b id="host"></b> no Chrome ou Edge.</li>
+    <li>Clique em <b>Ativar</b>.</li>
+    <li>Aponte a câmera deste celular para o QR code que aparecer lá.</li>
+  </ol>
+  <a href="player.html#pc">Este aparelho é o computador</a>
+</section>
 <main id="grid"></main>
 <p id="msg" role="alert"></p>
 <div id="tip" hidden>Para usar em tela cheia no iPhone: toque em Compartilhar, depois em Adicionar à Tela de Início, e abra pelo ícone.<button id="tipOk">Entendi</button></div>
 
-<footer>Versão 1.11 · 23/12/2026</footer>
+<footer>Versão 1.12 · 23/12/2026</footer>
 
 <div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
   <!-- action fixo: sem ele, o Analytics envia o endereço completo, com o código do QR -->
@@ -261,8 +276,11 @@ if (room) {
     hello();
   });
 } else {
+  // Sem o código do QR não há PC para tocar: em vez dos pads, explica por onde começar.
   $('status').textContent = 'Não conectado';
-  $('msg').innerHTML = 'No PC, abra a <a href="player.html">página de saída de som</a> e clique em Ativar. No celular, leia o QR code que aparece lá.';
+  $('host').textContent = (location.host + location.pathname).replace(/\/(index\.html)?$/, '');
+  $('needPc').hidden = false;
+  $('grid').hidden = $('stop').hidden = true;
 }
 addEventListener('hashchange', () => location.reload());
 
@@ -284,17 +302,15 @@ function enterFull() {
 }
 function showFull() { $('full').hidden = isFull(); }
 
-if (isPhone && !installed && canFull) {
+if (isPhone && !installed && canFull && room) {
   showFull();
   document.addEventListener('fullscreenchange', showFull);
   document.addEventListener('webkitfullscreenchange', showFull);
   $('full').onclick = enterFull;
-  if (room) {
-    document.addEventListener('click', function first(e) {
-      document.removeEventListener('click', first);
-      if (!isFull() && !e.target.closest('.edit, #full')) enterFull();
-    });
-  }
+  document.addEventListener('click', function first(e) {
+    document.removeEventListener('click', first);
+    if (!isFull() && !e.target.closest('.edit, #full')) enterFull();
+  });
 } else if (isPhone && !installed && room && /iPhone|iPod/.test(navigator.userAgent)) {
   let seen = false;
   try { seen = localStorage.getItem('launchpad.tip') === '1'; } catch (e) { /* sem armazenamento */ }
