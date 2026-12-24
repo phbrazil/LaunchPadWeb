@@ -89,12 +89,12 @@
       <small>Seu fone, para você escutar o que tocou.</small>
       <select id="mon"></select></label>
     <label>Misturar minha voz
-      <small>Seu microfone real. Funciona só com o cabo virtual, para não dar microfonia.</small>
+      <small>Seu microfone real, para falar junto com os sons. Só funciona com o cabo virtual. Use fone, para o microfone não captar os sons.</small>
       <select id="mic"></select></label>
     <label>Volume dos sons <input id="vol" type="range" min="0" max="1" step="0.01"></label>
   </div>
 </main>
-<footer>Versão 1.12 · 23/12/2026</footer>
+<footer>Versão 1.13 · 23/12/2026</footer>
 <script src="lib/relay.js"></script>
 <script src="lib/qrcode.js"></script>
 <script>
@@ -216,6 +216,11 @@ async function fillDevices() {
   const mics = all.filter((d) => d.kind === 'audioinput' && real(d) && !isCable(d));
   const cable = outs.find((d) => /cable input/i.test(d.label)) || outs.find(isCable);
   const phone = cable && outs.find((d) => !isCable(d));
+  // Voz ligada por padrão, no microfone padrão do Windows. Depois de instalar o cabo, o
+  // próprio cabo pode virar o padrão: aí usa o primeiro microfone que não seja virtual.
+  const std = all.find((d) => d.kind === 'audioinput' && d.deviceId === 'default');
+  const voice = mics.find((d) => std && d.groupId && d.groupId === std.groupId)
+    || mics.find((d) => !/virtual/i.test(d.label)) || mics[0];
   // Usa a escolha salva; se o dispositivo sumiu, cai no padrão sem apagar a escolha.
   const fill = (el, first, list, def) => {
     el.replaceChildren(...first, ...list.map((d) => new Option(d.label || 'Dispositivo sem nome', d.deviceId)));
@@ -224,7 +229,7 @@ async function fillDevices() {
   };
   fill($('out'), [new Option('Saída padrão do Windows', '')], outs, cable ? cable.deviceId : '');
   fill($('mon'), [new Option('Não ouvir', 'off'), new Option('Saída padrão do Windows', '')], outs.filter((d) => !isCable(d)), phone ? phone.deviceId : 'off');
-  fill($('mic'), [new Option('Não misturar', '')], mics, '');
+  fill($('mic'), [new Option('Não misturar', '')], mics, voice ? voice.deviceId : '');
   await apply();
   showCable(!!cable, outs.some((d) => d.label));
 }

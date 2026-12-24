@@ -12,7 +12,7 @@ Aperte um botão no celular e o som sai pelo microfone do PC. Esta versão roda 
 3. Confira as opções. Elas ficam salvas neste navegador:
    - **Enviar os sons para:** CABLE Input
    - **Ouvir também em:** seu fone
-   - **Misturar minha voz:** seu microfone real
+   - **Misturar minha voz:** seu microfone real (já vem ligado)
 4. No celular, leia o QR code e salve o link nos favoritos ou na tela de início.
 5. No Discord ou no jogo, escolha **CABLE Output** como microfone.
 
