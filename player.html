@@ -82,7 +82,7 @@
     <label>Volume dos sons <input id="vol" type="range" min="0" max="1" step="0.01"></label>
   </div>
 </main>
-<footer>Versão 1.7 · 23/12/2026</footer>
+<footer>Versão 1.8 · 23/12/2026</footer>
 <script src="lib/relay.js"></script>
 <script src="lib/qrcode.js"></script>
 <script>
@@ -97,14 +97,13 @@ const warn = (t) => { $('warn').textContent = t; };
 let pads = [], audios = [];
 
 async function loadPads() {
-  const get = async (f) => { const r = await fetch(f); if (!r.ok) throw new Error(f); return r.json(); };
+  const get = async (f) => { const r = await fetch(f, { cache: 'no-cache' }); if (!r.ok) throw new Error(f); return r.json(); };
   [pads, audios] = await Promise.all([get('pads.json'), get('audios.json')]);
   const edits = store.get('edits', {});
   for (const p of pads) {
     const e = edits[p.id];
-    if (!e) continue;
-    p.name = e.name;
-    if (audios.includes(e.file)) p.file = e.file;
+    // Edição de um áudio que saiu do projeto não vale mais: usa o padrão novo.
+    if (e && audios.includes(e.file)) Object.assign(p, { name: e.name, file: e.file });
   }
   pads.forEach((p) => loadAudio(p.file).catch(() => {}));
 }

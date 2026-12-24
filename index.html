@@ -73,7 +73,7 @@
 <main id="grid"></main>
 <p id="msg" role="alert"></p>
 
-<footer>Versão 1.7 · 23/12/2026</footer>
+<footer>Versão 1.8 · 23/12/2026</footer>
 
 <div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
   <form id="form">
@@ -221,7 +221,7 @@ function hello() {
   showStatus();
 }
 
-fetch('pads.json').then((r) => r.json()).then((d) => { if (!pads.length) { pads = d; render(); } }).catch(() => {});
+fetch('pads.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => { if (!pads.length) { pads = d; render(); } }).catch(() => {});
 if (room) {
   relay = createRelay(room, 'celular', onMessage, () => { if (relay) hello(); });
   setInterval(hello, 4000);
