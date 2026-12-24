@@ -73,7 +73,7 @@
 <main id="grid"></main>
 <p id="msg" role="alert"></p>
 
-<footer>Versão 1.4 · 23/12/2026</footer>
+<footer>Versão 1.5 · 23/12/2026</footer>
 
 <div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
   <form id="form">
@@ -236,6 +236,22 @@ if (room) {
   $('msg').innerHTML = 'No PC, abra a <a href="player.html">página de saída de som</a> e clique em Ativar. No celular, leia o QR code que aparece lá.';
 }
 addEventListener('hashchange', () => location.reload());
+
+// Mantém a tela acesa enquanto a página está visível. O navegador solta a trava ao
+// trocar de aba, e alguns só aceitam depois de um toque: por isso pede em cada ocasião.
+let awake = null, asking = false;
+async function keepAwake() {
+  if (!navigator.wakeLock || awake || asking || document.hidden) return;
+  asking = true;
+  try {
+    const lock = awake = await navigator.wakeLock.request('screen');
+    lock.addEventListener('release', () => { if (awake === lock) awake = null; });
+  } catch (e) { /* recusado, como em economia de bateria: tenta no próximo toque */ }
+  asking = false;
+}
+keepAwake();
+document.addEventListener('visibilitychange', keepAwake);
+document.addEventListener('click', keepAwake);
 </script>
 </body>
 </html>

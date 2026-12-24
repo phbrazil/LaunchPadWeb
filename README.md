@@ -31,6 +31,7 @@ Um toque toca, outro no mesmo pad para, e outro pad troca o som.
 - Os toques passam por servidores MQTT públicos e gratuitos (EMQX e HiveMQ), ao mesmo tempo, para um cobrir a falha do outro. Eles são de terceiros e sem garantia de estar sempre no ar.
 - As mensagens vão criptografadas com uma chave que só existe no link do QR code. Os servidores não conseguem ler nem criar toques.
 - Há um pequeno atraso entre o toque e o som, perto de 0,2 segundo.
+- A tela do celular fica acesa enquanto a página dos pads está aberta. Precisa de iOS 16.4 ou mais novo, ou Chrome no Android.
 
 ## Versão
 
