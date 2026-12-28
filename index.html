@@ -13,6 +13,7 @@
 <meta name="google-adsense-account" content="ca-pub-7198027050585904">
 <title>Launchpad</title>
 <script src="lib/i18n.js"></script>
+<script src="lib/sounds.js"></script>
 <script src="lib/consent.js"></script>
 <!-- Aberto pela Tela de Início do iPhone, roda sem as barras do Safari. Sem manifest de
      propósito: com ele, o ícone perderia o código do QR que vai no fim do endereço. -->
@@ -128,7 +129,7 @@
   <button class="btn" id="cookiesNo" data-t>Recusar</button> <button class="btn" id="cookiesYes" data-t>Aceitar</button>
   <a href="privacidade.html" target="_blank" rel="noopener" data-t>Política de privacidade</a>
 </section>
-<footer>Versão 1.18 · 28/12/2026 · <a href="como-funciona.html" target="_blank" rel="noopener" data-t>Como funciona</a> · <a href="privacidade.html" target="_blank" rel="noopener" data-t>Privacidade</a></footer>
+<footer>Versão 1.19 · 28/12/2026 · <a href="como-funciona.html" target="_blank" rel="noopener" data-t>Como funciona</a> · <a href="privacidade.html" target="_blank" rel="noopener" data-t>Privacidade</a></footer>
 
 <div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
   <!-- action fixo: sem ele, o Analytics envia o endereço completo, com o código do QR -->
@@ -278,7 +279,7 @@ function hello() {
   showStatus();
 }
 
-fetch('pads.json', { cache: 'no-cache' }).then((r) => r.json()).then((d) => { if (!pads.length) { pads = d; render(); } }).catch(() => {});
+fetch(SOUNDS.pads, { cache: 'no-cache' }).then((r) => r.json()).then((d) => { if (!pads.length) { pads = d; render(); } }).catch(() => {});
 if (room) {
   relay = createRelay(room, 'celular', onMessage, () => { if (relay) hello(); });
   setInterval(hello, 4000);
