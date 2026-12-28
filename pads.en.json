@@ -28,5 +28,11 @@
     "name": "Running",
     "color": "#2ed3a2",
     "file": "running.mp3"
+  },
+  {
+    "id": 6,
+    "name": "No God",
+    "color": "#3ec6f0",
+    "file": "no_god.mp3"
   }
 ]
