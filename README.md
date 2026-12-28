@@ -33,7 +33,8 @@ Um toque toca, outro no mesmo pad para, e outro pad troca o som.
 - Há um pequeno atraso entre o toque e o som, perto de 0,2 segundo.
 - A tela do celular fica acesa enquanto a página dos pads está aberta. Precisa de iOS 16.4 ou mais novo, ou Chrome no Android.
 - **Tela cheia:** no Android, entra no primeiro toque. No iPhone, use Compartilhar > Adicionar à Tela de Início e abra pelo ícone. Se trocar o link no PC, apague o ícone e crie outro.
-- As páginas usam o Google Analytics para contar visitas. O código do link do QR não é enviado nas medições.
+- As páginas usam o Google Analytics para contar visitas e, na do PC, o Google AdSense para anúncios. Os dois só carregam depois que a pessoa clica em **Aceitar** no aviso de cookies (`lib/consent.js`). O código do link do QR não é enviado nas medições.
+- A política de privacidade está em `privacidade.html`, nos três idiomas. Se o site passar a usar outro serviço ou guardar outro dado, atualize-a.
 - No computador, o endereço principal do site abre direto a página do PC. No celular, sem o link do QR code, ele pede para abrir a página no computador primeiro.
 - As páginas aparecem em português, inglês ou espanhol, conforme o idioma do navegador. Nos outros idiomas, em inglês. Os nomes dos pads não são traduzidos.
 
@@ -43,7 +44,7 @@ As traduções ficam em `lib/i18n.js`, e a chave é o texto em português. Ao mu
 
 ## Versão
 
-O rodapé das páginas mostra a versão em uso, o que ajuda a perceber se o navegador guardou uma antiga. A cada publicação, atualize o número e a data no `<footer>` de `index.html` e `player.html`.
+O rodapé das páginas mostra a versão em uso, o que ajuda a perceber se o navegador guardou uma antiga. A cada publicação, atualize o número e a data no `<footer>` de `index.html`, `player.html` e `privacidade.html`.
 
 ## Adicionar sons
 

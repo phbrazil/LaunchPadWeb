@@ -4,15 +4,8 @@
 <meta charset="utf-8">
 <script>
   // No computador, o endereço principal abre a página do PC. O link do QR code tem um
-  // código depois do # e continua aqui. Vem antes do Analytics para não contar duas visitas.
+  // código depois do # e continua aqui. Vem antes de tudo para não carregar a página à toa.
   if (!location.hash && !matchMedia('(pointer: coarse)').matches) location.replace('player.html');
-</script>
-<!-- Google Analytics -->
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PWCV9RMS"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Só a verificação do AdSense. O código de anúncios fica fora desta página: o endereço
@@ -20,6 +13,7 @@
 <meta name="google-adsense-account" content="ca-pub-7198027050585904">
 <title>Launchpad</title>
 <script src="lib/i18n.js"></script>
+<script src="lib/consent.js"></script>
 <!-- Aberto pela Tela de Início do iPhone, roda sem as barras do Safari. Sem manifest de
      propósito: com ele, o ícone perderia o código do QR que vai no fim do endereço. -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -68,6 +62,13 @@
   #needPc li { margin-bottom: 12px; }
   #needPc a { color: #b9bbc4; font-size: 14px; }
   #host { overflow-wrap: anywhere; }
+  #cookies { border: 1px solid #50535f; border-radius: 8px; background: #202228; padding: 14px 16px; font-size: 14px; }
+  #cookies h2 { font-size: 15px; margin: 0 0 4px; }
+  #cookies p { margin: 0 0 12px; color: #b9bbc4; }
+  #cookies a { display: inline-block; padding: 10px 0; margin-left: 8px; color: #b9bbc4; }
+  footer a { color: inherit; }
+  #cookies { width: min(100%, 640px); }
+  .editing #cookies { visibility: hidden; }
   footer { margin-top: auto; font-size: 13px; color: #b9bbc4; }
   .editing footer { visibility: hidden; }
   #msg a { color: inherit; }
@@ -120,7 +121,14 @@
 <p id="msg" role="alert"></p>
 <div id="tip" hidden><span data-t>Para usar em tela cheia no iPhone: toque em Compartilhar, depois em Adicionar à Tela de Início, e abra pelo ícone.</span><button id="tipOk" data-t>Entendi</button></div>
 
-<footer>Versão 1.16 · 28/12/2026</footer>
+<!-- No fluxo da página, abaixo dos pads: nunca cobre um pad -->
+<section id="cookies" aria-labelledby="cookiesTitle" hidden>
+  <h2 id="cookiesTitle" data-t>Cookies</h2>
+  <p data-t>Com o seu aceite, usamos cookies do Google para contar visitas e mostrar anúncios. Se recusar, o site funciona do mesmo jeito.</p>
+  <button class="btn" id="cookiesNo" data-t>Recusar</button> <button class="btn" id="cookiesYes" data-t>Aceitar</button>
+  <a href="privacidade.html" target="_blank" rel="noopener" data-t>Política de privacidade</a>
+</section>
+<footer>Versão 1.17 · 28/12/2026 · <a href="privacidade.html" target="_blank" rel="noopener" data-t>Privacidade</a></footer>
 
 <div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
   <!-- action fixo: sem ele, o Analytics envia o endereço completo, com o código do QR -->
@@ -136,7 +144,7 @@
   </form>
 </div>
 
-<script>translatePage();</script>
+<script>translatePage(); startCookies(false);</script>
 <script src="lib/relay.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -313,6 +321,7 @@ if (isPhone && !installed && canFull && room) {
   document.addEventListener('webkitfullscreenchange', showFull);
   $('full').onclick = enterFull;
   document.addEventListener('click', function first(e) {
+    if (e.target.closest('#cookies, footer')) return; // ainda não é um toque nos pads
     document.removeEventListener('click', first);
     if (!isFull() && !e.target.closest('.edit, #full')) enterFull();
   });

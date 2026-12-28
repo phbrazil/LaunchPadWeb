@@ -7,19 +7,12 @@
   // para computadores com tela de toque.
   if (location.hash !== '#pc' && matchMedia('(pointer: coarse)').matches) location.replace('./');
 </script>
-<!-- Google Analytics -->
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PWCV9RMS"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Google AdSense -->
+<!-- Verificação do AdSense. O código de anúncios está em lib/consent.js e só carrega após o aceite. -->
 <meta name="google-adsense-account" content="ca-pub-7198027050585904">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7198027050585904" crossorigin="anonymous"></script>
 <title>Launchpad: saída de som</title>
 <script src="lib/i18n.js"></script>
+<script src="lib/consent.js"></script>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; padding: 24px 16px; background: #17181c; color: #f1f1f3; font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
@@ -38,6 +31,12 @@
   #qr { width: 200px; background: #fff; border-radius: 8px; padding: 4px; margin-bottom: 12px; }
   #qr svg { display: block; width: 100%; height: auto; }
   .row { display: flex; flex-wrap: wrap; gap: 10px; }
+  #cookies { border: 1px solid #50535f; border-radius: 8px; background: #202228; padding: 14px 16px; font-size: 14px; }
+  #cookies h2 { font-size: 15px; margin: 0 0 4px; }
+  #cookies p { margin: 0 0 12px; color: #b9bbc4; }
+  #cookies a { display: inline-block; padding: 10px 0; margin-left: 8px; color: #b9bbc4; }
+  footer a { color: inherit; }
+  #cookies { margin-bottom: 20px; }
   footer { max-width: 480px; margin: 32px auto 0; font-size: 13px; color: #b9bbc4; }
   details, #noCable { border: 1px solid #50535f; border-radius: 8px; background: #202228; padding: 14px 16px; margin-bottom: 20px; }
   summary { cursor: pointer; font-weight: 600; }
@@ -53,6 +52,12 @@
 </head>
 <body>
 <main>
+<section id="cookies" aria-labelledby="cookiesTitle" hidden>
+  <h2 id="cookiesTitle" data-t>Cookies</h2>
+  <p data-t>Com o seu aceite, usamos cookies do Google para contar visitas e mostrar anúncios. Se recusar, o site funciona do mesmo jeito.</p>
+  <button id="cookiesNo" data-t>Recusar</button> <button id="cookiesYes" data-t>Aceitar</button>
+  <a href="privacidade.html" target="_blank" rel="noopener" data-t>Política de privacidade</a>
+</section>
   <h1 data-t>Saída de som</h1>
   <p id="status" role="status" data-t>Abra esta página no PC que vai tocar os sons.</p>
   <p id="warn" role="alert"></p>
@@ -98,8 +103,8 @@
     <label><span data-t>Volume dos sons</span> <input id="vol" type="range" min="0" max="1" step="0.01"></label>
   </div>
 </main>
-<footer>Versão 1.16 · 28/12/2026</footer>
-<script>translatePage();</script>
+<footer>Versão 1.17 · 28/12/2026 · <a href="privacidade.html" target="_blank" rel="noopener" data-t>Privacidade</a></footer>
+<script>translatePage(); startCookies(true);</script>
 <script src="lib/relay.js"></script>
 <script src="lib/qrcode.js"></script>
 <script>
