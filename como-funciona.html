@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launchpad: como funciona</title>
+<meta name="description" content="Use o celular como painel de sons e faça o áudio sair pelo microfone do PC no Discord e nos jogos. Veja o passo a passo.">
+<script src="lib/i18n.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 16px; background: #17181c; color: #f1f1f3; font: 16px/1.6 "Segoe UI", system-ui, sans-serif; }
+  main, footer { max-width: 640px; margin: auto; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 28px 0 4px; }
+  p, li { color: #d3d5dc; margin: 0 0 12px; }
+  ul, ol { padding-left: 24px; margin: 0; }
+  h3 { font-size: 16px; margin: 16px 0 0; }
+  a { color: #9ec1ff; }
+  .go { display: inline-block; margin-top: 16px; padding: 12px 20px; border-radius: 8px; background: #f1f1f3; color: #17181c; font-weight: 600; text-decoration: none; }
+  :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  footer { margin-top: 32px; font-size: 13px; color: #b9bbc4; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<!-- Esta página não carrega nada do Google, então não precisa do aviso de cookies -->
+<main>
+<article lang="pt-BR" id="pt">
+  <h1>Como funciona</h1>
+  <p>O Launchpad transforma seu celular em um painel de botões. Você toca em um pad, e o som sai no PC como se viesse do seu microfone, para todo mundo ouvir na chamada ou no jogo.</p>
+  <h2>O que você precisa</h2>
+  <ul>
+    <li>Um PC com Windows e o Chrome ou o Edge atualizado.</li>
+    <li>Um celular com câmera e navegador.</li>
+    <li>Internet nos dois. Eles não precisam estar no mesmo Wi-Fi.</li>
+    <li>O VB-CABLE, um programa gratuito que cria um microfone virtual no PC.</li>
+  </ul>
+  <p>Não há cadastro nem aplicativo para instalar no celular.</p>
+  <h2>1. Prepare o PC</h2>
+  <p>Você só faz isso uma vez.</p>
+  <ol>
+    <li>Baixe o VB-CABLE em <a href="https://vb-audio.com/Cable/" target="_blank" rel="noopener">vb-audio.com/Cable</a> e extraia o arquivo ZIP.</li>
+    <li>Clique com o botão direito em <b>VBCABLE_Setup_x64</b>, escolha <b>Executar como administrador</b> e clique em <b>Install Driver</b>.</li>
+    <li>Reinicie o PC.</li>
+  </ol>
+  <p>Se o som do PC sumir depois da instalação, clique no alto-falante perto do relógio e escolha seu fone de novo.</p>
+  <h2>2. Ative a página no PC</h2>
+  <ol>
+    <li>Abra <b>travamente.com.br</b> no PC, clique em <b>Ativar</b> e permita o microfone.</li>
+    <li>Em <b>Enviar os sons para</b>, deixe CABLE Input.</li>
+    <li>Em <b>Ouvir também em</b>, escolha seu fone, para escutar o que tocou.</li>
+    <li>Em <b>Misturar minha voz</b>, escolha seu microfone real, para falar e tocar sons ao mesmo tempo.</li>
+  </ol>
+  <p>Deixe essa aba aberta enquanto usar. As escolhas ficam salvas no navegador.</p>
+  <h2>3. Conecte o celular</h2>
+  <p>Aponte a câmera do celular para o QR code que aparece no PC e abra o link. Os 9 pads aparecem na tela, prontos para tocar. Para não ler o código toda vez, salve o link nos favoritos ou na tela de início.</p>
+  <p>Você pode conectar mais de um celular com o mesmo código.</p>
+  <h2>4. Escolha o microfone no Discord ou no jogo</h2>
+  <p>Nas configurações de voz do programa, escolha <b>CABLE Output</b> como microfone. Na saída de som, deixe o seu fone.</p>
+  <p>No Discord, desligue também a supressão de ruído, o cancelamento de eco e o controle automático de ganho. Eles foram feitos para voz e costumam cortar os efeitos sonoros. Depois, use o teste de microfone do próprio Discord para conferir.</p>
+  <h2>Usando os pads</h2>
+  <ul>
+    <li><b>Um toque</b> toca o som.</li>
+    <li><b>Outro toque no mesmo pad</b> para o som.</li>
+    <li><b>Tocar em outro pad</b> troca o som, sem misturar os dois.</li>
+    <li><b>Parar tudo</b> silencia na hora.</li>
+    <li><b>O lápis</b> muda o nome do pad e o som dele, entre os sons do site.</li>
+  </ul>
+  <p>As mudanças feitas pelo lápis ficam salvas no navegador do PC. Se você abrir os pads em um teclado, as teclas de 1 a 9 tocam os sons e Esc para tudo.</p>
+  <h2>O que acontece por trás</h2>
+  <p>O celular não envia áudio. Ele manda só um aviso curto, como "toque o pad 3", e o PC, que já tem os sons carregados, toca na hora. Por isso o atraso é pequeno e o uso de internet é baixo.</p>
+  <p>O aviso vai criptografado, com uma chave que está só no link do QR code. O PC toca o som no cabo virtual, que funciona como um fio invisível: o que entra em CABLE Input sai em CABLE Output, e o Discord entende isso como um microfone.</p>
+  <p>Sua voz é misturada no próprio PC e não passa por nenhum servidor nosso.</p>
+  <h2>Se algo não funcionar</h2>
+  <h3>O celular fica em "Procurando o PC…"</h3>
+  <p>Confira se a página do PC está aberta e ativada, e se os dois têm internet. Se continuar, leia o QR code de novo.</p>
+  <h3>O som toca no meu fone, mas ninguém ouve</h3>
+  <p>No Discord ou no jogo, o microfone precisa ser CABLE Output. Na página do PC, os sons precisam ir para CABLE Input.</p>
+  <h3>Ouvem os sons, mas não a minha voz</h3>
+  <p>Escolha seu microfone real em Misturar minha voz e deixe a aba do PC aberta.</p>
+  <h3>O som sai cortado ou baixo</h3>
+  <p>Desligue os filtros de voz do Discord e ajuste o volume dos sons na página do PC.</p>
+  <h3>Meus amigos ouvem a si mesmos</h3>
+  <p>A saída de som do Discord está em CABLE Input. Troque para o seu fone.</p>
+  <h3>Aparece "Cabo virtual não encontrado"</h3>
+  <p>Instale o VB-CABLE como administrador e reinicie o PC.</p>
+  <h2>Bom senso e segurança</h2>
+  <p>Quem tiver o link do QR code consegue tocar sons no seu PC. Se ele vazar, clique em <b>Trocar link</b> na página do PC, e o antigo deixa de valer.</p>
+  <p>Alguns sons têm linguagem adulta. Use com quem está na brincadeira e respeite as regras do jogo ou do servidor.</p>
+  <p>Para saber quais dados o site usa, veja a <a href="privacidade.html">política de privacidade</a>.</p>
+  <p><a class="go" href="./">Abrir o Launchpad</a></p>
+</article>
+<article lang="en" id="en" hidden>
+  <h1>How it works</h1>
+  <p>Launchpad turns your phone into a button board. Tap a pad and the sound plays on your PC as if it came from your microphone, so everyone in the call or game hears it.</p>
+  <h2>What you need</h2>
+  <ul>
+    <li>A Windows PC with an up-to-date Chrome or Edge.</li>
+    <li>A phone with a camera and a browser.</li>
+    <li>Internet on both. They don’t need to be on the same Wi-Fi.</li>
+    <li>VB-CABLE, a free program that creates a virtual microphone on the PC.</li>
+  </ul>
+  <p>There is no sign-up and no app to install on the phone.</p>
+  <h2>1. Set up the PC</h2>
+  <p>You only do this once.</p>
+  <ol>
+    <li>Download VB-CABLE from <a href="https://vb-audio.com/Cable/" target="_blank" rel="noopener">vb-audio.com/Cable</a> and extract the ZIP file.</li>
+    <li>Right-click <b>VBCABLE_Setup_x64</b>, choose <b>Run as administrator</b> and click <b>Install Driver</b>.</li>
+    <li>Restart the PC.</li>
+  </ol>
+  <p>If the PC goes silent after installing, click the speaker icon near the clock and choose your headphones again.</p>
+  <h2>2. Activate the page on the PC</h2>
+  <ol>
+    <li>Open <b>travamente.com.br</b> on the PC, click <b>Activate</b> and allow the microphone.</li>
+    <li>Under <b>Send the sounds to</b>, keep CABLE Input.</li>
+    <li>Under <b>Also listen on</b>, choose your headphones to hear what was played.</li>
+    <li>Under <b>Mix in my voice</b>, choose your real microphone to talk and play sounds at the same time.</li>
+  </ol>
+  <p>Keep that tab open while you use it. Your choices are saved in the browser.</p>
+  <h2>3. Connect the phone</h2>
+  <p>Point your phone’s camera at the QR code shown on the PC and open the link. The 9 pads appear, ready to play. To avoid scanning every time, save the link to your bookmarks or home screen.</p>
+  <p>You can connect more than one phone with the same code.</p>
+  <h2>4. Choose the microphone in Discord or your game</h2>
+  <p>In the program’s voice settings, choose <b>CABLE Output</b> as the microphone. Keep your headphones as the sound output.</p>
+  <p>In Discord, also turn off noise suppression, echo cancellation and automatic gain control. They are made for voice and tend to cut out sound effects. Then use Discord’s own mic test to check.</p>
+  <h2>Using the pads</h2>
+  <ul>
+    <li><b>One tap</b> plays the sound.</li>
+    <li><b>Another tap on the same pad</b> stops it.</li>
+    <li><b>Tapping another pad</b> switches the sound, without mixing the two.</li>
+    <li><b>Stop all</b> silences everything right away.</li>
+    <li><b>The pencil</b> changes the pad’s name and its sound, chosen from the site’s sounds.</li>
+  </ul>
+  <p>Changes made with the pencil are saved in the PC’s browser. If you open the pads with a keyboard, keys 1 to 9 play the sounds and Esc stops everything.</p>
+  <h2>What happens behind the scenes</h2>
+  <p>The phone doesn’t send audio. It only sends a short message, like "play pad 3", and the PC, which already has the sounds loaded, plays it right away. That keeps the delay small and data use low.</p>
+  <p>The message is encrypted with a key that exists only in the QR code link. The PC plays the sound into the virtual cable, which works like an invisible wire: what goes into CABLE Input comes out of CABLE Output, and Discord sees that as a microphone.</p>
+  <p>Your voice is mixed on the PC itself and never goes through any server of ours.</p>
+  <h2>If something doesn’t work</h2>
+  <h3>The phone stays on "Looking for the PC…"</h3>
+  <p>Check that the PC page is open and activated, and that both have internet. If it continues, scan the QR code again.</p>
+  <h3>I hear the sound, but nobody else does</h3>
+  <p>In Discord or your game, the microphone must be CABLE Output. On the PC page, the sounds must go to CABLE Input.</p>
+  <h3>They hear the sounds, but not my voice</h3>
+  <p>Choose your real microphone under Mix in my voice and keep the PC tab open.</p>
+  <h3>The sound is choppy or quiet</h3>
+  <p>Turn off Discord’s voice filters and adjust the sound volume on the PC page.</p>
+  <h3>My friends hear themselves</h3>
+  <p>Discord’s output is set to CABLE Input. Change it to your headphones.</p>
+  <h3>It says "Virtual cable not found"</h3>
+  <p>Install VB-CABLE as administrator and restart the PC.</p>
+  <h2>Safety and common sense</h2>
+  <p>Anyone with the QR code link can play sounds on your PC. If it leaks, click <b>Change link</b> on the PC page and the old one stops working.</p>
+  <p>Some sounds contain adult language and most are in Portuguese. Use them with people who are in on the joke, and follow the rules of the game or server.</p>
+  <p>To see what data the site uses, read the <a href="privacidade.html">privacy policy</a>.</p>
+  <p><a class="go" href="./">Open Launchpad</a></p>
+</article>
+<article lang="es" id="es" hidden>
+  <h1>Cómo funciona</h1>
+  <p>Launchpad convierte tu celular en un panel de botones. Tocas un pad y el sonido sale en la PC como si viniera de tu micrófono, para que todos lo escuchen en la llamada o en el juego.</p>
+  <h2>Qué necesitas</h2>
+  <ul>
+    <li>Una PC con Windows y Chrome o Edge actualizado.</li>
+    <li>Un celular con cámara y navegador.</li>
+    <li>Internet en ambos. No necesitan estar en la misma red Wi-Fi.</li>
+    <li>VB-CABLE, un programa gratuito que crea un micrófono virtual en la PC.</li>
+  </ul>
+  <p>No hay registro ni aplicación que instalar en el celular.</p>
+  <h2>1. Prepara la PC</h2>
+  <p>Solo lo haces una vez.</p>
+  <ol>
+    <li>Descarga VB-CABLE en <a href="https://vb-audio.com/Cable/" target="_blank" rel="noopener">vb-audio.com/Cable</a> y extrae el archivo ZIP.</li>
+    <li>Haz clic derecho en <b>VBCABLE_Setup_x64</b>, elige <b>Ejecutar como administrador</b> y haz clic en <b>Install Driver</b>.</li>
+    <li>Reinicia la PC.</li>
+  </ol>
+  <p>Si la PC se queda sin sonido después de instalarlo, haz clic en el altavoz junto al reloj y elige de nuevo tus audífonos.</p>
+  <h2>2. Activa la página en la PC</h2>
+  <ol>
+    <li>Abre <b>travamente.com.br</b> en la PC, haz clic en <b>Activar</b> y permite el micrófono.</li>
+    <li>En <b>Enviar los sonidos a</b>, deja CABLE Input.</li>
+    <li>En <b>Escuchar también en</b>, elige tus audífonos, para oír lo que sonó.</li>
+    <li>En <b>Mezclar mi voz</b>, elige tu micrófono real, para hablar y reproducir sonidos al mismo tiempo.</li>
+  </ol>
+  <p>Deja esa pestaña abierta mientras lo uses. Tus elecciones quedan guardadas en el navegador.</p>
+  <h2>3. Conecta el celular</h2>
+  <p>Apunta la cámara del celular al código QR que aparece en la PC y abre el enlace. Los 9 pads aparecen listos para sonar. Para no escanear el código cada vez, guarda el enlace en favoritos o en la pantalla de inicio.</p>
+  <p>Puedes conectar más de un celular con el mismo código.</p>
+  <h2>4. Elige el micrófono en Discord o en el juego</h2>
+  <p>En los ajustes de voz del programa, elige <b>CABLE Output</b> como micrófono. En la salida de sonido, deja tus audífonos.</p>
+  <p>En Discord, desactiva también la supresión de ruido, la cancelación de eco y el control automático de ganancia. Están hechos para la voz y suelen cortar los efectos de sonido. Después, usa la prueba de micrófono de Discord para comprobarlo.</p>
+  <h2>Cómo usar los pads</h2>
+  <ul>
+    <li><b>Un toque</b> reproduce el sonido.</li>
+    <li><b>Otro toque en el mismo pad</b> lo detiene.</li>
+    <li><b>Tocar otro pad</b> cambia el sonido, sin mezclar los dos.</li>
+    <li><b>Parar todo</b> silencia al instante.</li>
+    <li><b>El lápiz</b> cambia el nombre del pad y su sonido, entre los sonidos del sitio.</li>
+  </ul>
+  <p>Los cambios hechos con el lápiz quedan guardados en el navegador de la PC. Si abres los pads con un teclado, las teclas del 1 al 9 reproducen los sonidos y Esc detiene todo.</p>
+  <h2>Qué pasa por detrás</h2>
+  <p>El celular no envía audio. Solo manda un aviso corto, como "toca el pad 3", y la PC, que ya tiene los sonidos cargados, lo reproduce al instante. Por eso el retraso es pequeño y se usan pocos datos.</p>
+  <p>El aviso va cifrado con una clave que está solo en el enlace del código QR. La PC reproduce el sonido en el cable virtual, que funciona como un cable invisible: lo que entra en CABLE Input sale por CABLE Output, y Discord lo ve como un micrófono.</p>
+  <p>Tu voz se mezcla en la propia PC y no pasa por ningún servidor nuestro.</p>
+  <h2>Si algo no funciona</h2>
+  <h3>El celular se queda en "Buscando la PC…"</h3>
+  <p>Comprueba que la página de la PC esté abierta y activada, y que ambos tengan internet. Si sigue igual, escanea el código QR de nuevo.</p>
+  <h3>Yo escucho el sonido, pero nadie más</h3>
+  <p>En Discord o en el juego, el micrófono debe ser CABLE Output. En la página de la PC, los sonidos deben ir a CABLE Input.</p>
+  <h3>Escuchan los sonidos, pero no mi voz</h3>
+  <p>Elige tu micrófono real en Mezclar mi voz y deja abierta la pestaña de la PC.</p>
+  <h3>El sonido sale cortado o bajo</h3>
+  <p>Desactiva los filtros de voz de Discord y ajusta el volumen de los sonidos en la página de la PC.</p>
+  <h3>Mis amigos se escuchan a sí mismos</h3>
+  <p>La salida de sonido de Discord está en CABLE Input. Cámbiala a tus audífonos.</p>
+  <h3>Aparece "Cable virtual no encontrado"</h3>
+  <p>Instala VB-CABLE como administrador y reinicia la PC.</p>
+  <h2>Seguridad y sentido común</h2>
+  <p>Quien tenga el enlace del código QR puede reproducir sonidos en tu PC. Si se filtra, haz clic en <b>Cambiar enlace</b> en la página de la PC y el anterior deja de funcionar.</p>
+  <p>Algunos sonidos tienen lenguaje adulto y la mayoría está en portugués. Úsalos con quienes estén en la broma y respeta las reglas del juego o del servidor.</p>
+  <p>Para saber qué datos usa el sitio, consulta la <a href="privacidade.html">política de privacidad</a>.</p>
+  <p><a class="go" href="./">Abrir Launchpad</a></p>
+</article>
+</main>
+<footer>Versão 1.18 · 28/12/2026 · <a href="privacidade.html" data-t>Privacidade</a></footer>
+<script>
+translatePage();
+['pt', 'en', 'es'].forEach((l) => { document.getElementById(l).hidden = l !== LANG; });
+</script>
+</body>
+</html>
