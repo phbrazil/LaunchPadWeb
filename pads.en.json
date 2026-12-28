@@ -46,5 +46,11 @@
     "name": "John Cena",
     "color": "#b691ff",
     "file": "john_cena.mp3"
+  },
+  {
+    "id": 9,
+    "name": "Keep Up",
+    "color": "#ff8ac4",
+    "file": "keep_up.mp3"
   }
 ]
