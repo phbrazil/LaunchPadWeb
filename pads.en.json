@@ -40,5 +40,11 @@
     "name": "Why Gay",
     "color": "#7fa6ff",
     "file": "why_gay.mp3"
+  },
+  {
+    "id": 8,
+    "name": "John Cena",
+    "color": "#b691ff",
+    "file": "john_cena.mp3"
   }
 ]
