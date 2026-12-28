@@ -37,7 +37,7 @@ Um toque toca, outro no mesmo pad para, e outro pad troca o som.
 - O passo a passo para visitantes está em `como-funciona.html`, nos três idiomas. Se mudar o nome de um botão ou opção, mude lá também.
 - A política de privacidade está em `privacidade.html`, nos três idiomas. Se o site passar a usar outro serviço ou guardar outro dado, atualize-a.
 - No computador, o endereço principal do site abre direto a página do PC. No celular, sem o link do QR code, ele pede para abrir a página no computador primeiro.
-- As páginas aparecem em português, inglês ou espanhol, conforme o idioma do navegador. Nos outros idiomas, em inglês. Em inglês, os pads e os áudios também são outros.
+- As páginas aparecem em português, inglês ou espanhol, conforme o idioma do navegador. Nos outros idiomas, em inglês. Os botões **PT**, **EN** e **ES** trocam o idioma, e a escolha fica salva. Em inglês, os pads e os áudios também são outros.
 
 ## Idiomas
 
@@ -55,4 +55,4 @@ O rodapé das páginas mostra a versão em uso, o que ajuda a perceber se o nave
 
 Os nomes, cores e áudios iniciais dos 9 pads estão em `pads.json`.
 
-Quando o site está em inglês, ele usa a pasta `audios/english`, a lista `audios.en.json` e os pads de `pads.en.json`, que aceita de 1 a 9 pads. Em português e espanhol, usa os outros. A escolha está em `lib/sounds.js`, e vale o idioma do navegador do PC.
+Quando o site está em inglês, ele usa a pasta `audios/english`, a lista `audios.en.json` e os pads de `pads.en.json`, que aceita de 1 a 9 pads. Em português e espanhol, usa os outros. A escolha está em `lib/sounds.js`, e vale o idioma da página do PC.

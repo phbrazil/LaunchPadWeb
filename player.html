@@ -49,10 +49,14 @@
   #noCable h2 { margin: 0 0 6px; color: #ffd08a; }
   #noCable p { color: inherit; margin-bottom: 14px; }
   [hidden] { display: none; }
+  #lang { text-align: right; margin-bottom: 12px; }
+  #lang button { min-width: 44px; min-height: 36px; padding: 6px 10px; margin: 0 0 0 4px; border: 1px solid transparent; border-radius: 8px; background: none; color: #b9bbc4; font: inherit; font-size: 13px; cursor: pointer; }
+  #lang button[aria-pressed="true"] { border-color: #50535f; background: #282a31; color: #f1f1f3; font-weight: 600; }
 </style>
 </head>
 <body>
 <main>
+<div id="lang" role="group" aria-label="Idioma" data-t-label></div>
 <section id="cookies" aria-labelledby="cookiesTitle" hidden>
   <h2 id="cookiesTitle" data-t>Cookies</h2>
   <p data-t>Com o seu aceite, usamos cookies do Google para contar visitas e mostrar anúncios. Se recusar, o site funciona do mesmo jeito.</p>
@@ -324,6 +328,9 @@ function onMessage(m) {
     if (!error) sendState();
   }
 }
+
+window.canChangeLanguage = () => !relay
+  || confirm(t('Trocar o idioma recarrega a página, e você vai precisar clicar em Ativar de novo. Trocar?'));
 
 function connect() {
   let was = false;

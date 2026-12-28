@@ -100,6 +100,9 @@
   #err { color: #ff9c9c; margin: 0 0 12px; }
   #err:empty { display: none; }
   @media (prefers-reduced-motion: reduce) { .pad.hit { transform: none; } }
+  #lang { margin-top: 6px; }
+  #lang button { min-width: 44px; min-height: 36px; padding: 6px 10px; margin: 0 0 0 4px; border: 1px solid transparent; border-radius: 8px; background: none; color: #b9bbc4; font: inherit; font-size: 13px; cursor: pointer; }
+  #lang button[aria-pressed="true"] { border-color: #50535f; background: #282a31; color: #f1f1f3; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -129,7 +132,7 @@
   <button class="btn" id="cookiesNo" data-t>Recusar</button> <button class="btn" id="cookiesYes" data-t>Aceitar</button>
   <a href="privacidade.html" target="_blank" rel="noopener" data-t>Política de privacidade</a>
 </section>
-<footer>Versão 1.19 · 28/12/2026 · <a href="como-funciona.html" target="_blank" rel="noopener" data-t>Como funciona</a> · <a href="privacidade.html" target="_blank" rel="noopener" data-t>Privacidade</a></footer>
+<footer>Versão 1.19 · 28/12/2026 · <a href="como-funciona.html" target="_blank" rel="noopener" data-t>Como funciona</a> · <a href="privacidade.html" target="_blank" rel="noopener" data-t>Privacidade</a><div id="lang" role="group" aria-label="Idioma" data-t-label></div></footer>
 
 <div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
   <!-- action fixo: sem ele, o Analytics envia o endereço completo, com o código do QR -->

@@ -20,11 +20,15 @@
   :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   footer { margin-top: 32px; font-size: 13px; color: #b9bbc4; }
   [hidden] { display: none; }
+  #lang { text-align: right; margin-bottom: 12px; }
+  #lang button { min-width: 44px; min-height: 36px; padding: 6px 10px; margin: 0 0 0 4px; border: 1px solid transparent; border-radius: 8px; background: none; color: #b9bbc4; font: inherit; font-size: 13px; cursor: pointer; }
+  #lang button[aria-pressed="true"] { border-color: #50535f; background: #282a31; color: #f1f1f3; font-weight: 600; }
 </style>
 </head>
 <body>
 <!-- Esta página não carrega nada do Google, então não precisa do aviso de cookies -->
 <main>
+<div id="lang" role="group" aria-label="Idioma" data-t-label></div>
 <article lang="pt-BR" id="pt">
   <h1>Como funciona</h1>
   <p>O Launchpad transforma seu celular em um painel de botões. Você toca em um pad, e o som sai no PC como se viesse do seu microfone, para todo mundo ouvir na chamada ou no jogo.</p>
