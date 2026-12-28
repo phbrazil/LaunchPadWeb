@@ -16,5 +16,11 @@
     "name": "WTF",
     "color": "#ffd93d",
     "file": "WTF.mp3"
+  },
+  {
+    "id": 4,
+    "name": "Damage",
+    "color": "#8bd450",
+    "file": "damage.mp3"
   }
 ]
