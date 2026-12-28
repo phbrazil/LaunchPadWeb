@@ -22,5 +22,11 @@
     "name": "Damage",
     "color": "#8bd450",
     "file": "damage.mp3"
+  },
+  {
+    "id": 5,
+    "name": "Running",
+    "color": "#2ed3a2",
+    "file": "running.mp3"
   }
 ]
