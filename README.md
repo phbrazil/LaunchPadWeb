@@ -55,4 +55,4 @@ O rodapé das páginas mostra a versão em uso, o que ajuda a perceber se o nave
 
 Os nomes, cores e áudios iniciais dos 9 pads estão em `pads.json`.
 
-Quando o site está em inglês, ele usa a pasta `audios/english`, a lista `audios.en.json` e os pads de `pads.en.json`, que aceita de 1 a 9 pads. Em português e espanhol, usa os outros. A escolha está em `lib/sounds.js`, e vale o idioma da página do PC.
+Quando o site está em inglês, ele usa a pasta `audios/english`, a lista `audios.en.json` e os pads de `pads.en.json`, que aceita de 1 a 9 pads. Em português e espanhol, usa os outros. A escolha está em `lib/sounds.js`, e vale o idioma da tela dos pads. Ao mudar esse arquivo, mude também o `?v=` dele em `index.html` e `player.html`.

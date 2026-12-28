@@ -12,7 +12,7 @@
 <meta name="google-adsense-account" content="ca-pub-7198027050585904">
 <title>Launchpad: saída de som</title>
 <script src="lib/i18n.js"></script>
-<script src="lib/sounds.js"></script>
+<script src="lib/sounds.js?v=1.20"></script>
 <script src="lib/consent.js"></script>
 <style>
   * { box-sizing: border-box; }
@@ -108,7 +108,7 @@
     <label><span data-t>Volume dos sons</span> <input id="vol" type="range" min="0" max="1" step="0.01"></label>
   </div>
 </main>
-<footer>Versão 1.19 · 28/12/2026 · <a href="como-funciona.html" target="_blank" rel="noopener" data-t>Como funciona</a> · <a href="privacidade.html" target="_blank" rel="noopener" data-t>Privacidade</a></footer>
+<footer>Versão 1.20 · 28/12/2026 · <a href="como-funciona.html" target="_blank" rel="noopener" data-t>Como funciona</a> · <a href="privacidade.html" target="_blank" rel="noopener" data-t>Privacidade</a></footer>
 <script>translatePage(); startCookies(true);</script>
 <script src="lib/relay.js"></script>
 <script src="lib/qrcode.js"></script>
@@ -121,29 +121,37 @@ const store = {
 const warn = (t) => { $('warn').textContent = t; };
 
 // ---- Pads: o padrão vem do repositório, as edições ficam neste navegador ----
-let pads = [], audios = [];
+// Um conjunto por idioma: cada celular toca o do idioma da tela dele.
+const sets = { pt: { pads: [], audios: [] }, en: { pads: [], audios: [] } };
 
 async function loadPads() {
   const get = async (f) => { const r = await fetch(f, { cache: 'no-cache' }); if (!r.ok) throw new Error(f); return r.json(); };
-  [pads, audios] = await Promise.all([get(SOUNDS.pads), get(SOUNDS.audios)]);
-  const edits = store.get(SOUNDS.edits, {});
-  for (const p of pads) {
-    const e = edits[p.id];
-    // Edição de um áudio que saiu do projeto não vale mais: usa o padrão novo.
-    if (e && audios.includes(e.file)) Object.assign(p, { name: e.name, file: e.file });
-  }
-  pads.forEach((p) => loadAudio(p.file).catch(() => {}));
+  await Promise.all(Object.keys(sets).map(async (k) => {
+    const [pads, audios] = await Promise.all([get(SOUND_SETS[k].pads), get(SOUND_SETS[k].audios)]);
+    const edits = store.get(SOUND_SETS[k].edits, {});
+    for (const p of pads) {
+      const e = edits[p.id];
+      // Edição de um áudio que saiu do projeto não vale mais: usa o padrão novo.
+      if (e && audios.includes(e.file)) Object.assign(p, { name: e.name, file: e.file });
+    }
+    sets[k] = { pads, audios };
+  }));
+  preload(MY_SET);
 }
 
-function editPad(m) {
+const preload = (k) => sets[k].pads.forEach((p) => loadAudio(k, p.file).catch(() => {}));
+
+function editPad(k, m) {
+  const { pads, audios } = sets[k];
   const pad = pads.find((p) => p.id === m.id);
   const name = typeof m.name === 'string' ? m.name.trim() : '';
   if (!pad) return 'Pad não existe';
   if (!name || name.length > 40) return 'O nome precisa ter de 1 a 40 caracteres';
   if (!audios.includes(m.file)) return 'Áudio não encontrado';
   Object.assign(pad, { name, file: m.file });
-  store.set(SOUNDS.edits, { ...store.get(SOUNDS.edits, {}), [pad.id]: { name, file: m.file } });
-  loadAudio(pad.file).catch(() => {});
+  const key = SOUND_SETS[k].edits;
+  store.set(key, { ...store.get(key, {}), [pad.id]: { name, file: m.file } });
+  loadAudio(k, pad.file).catch(() => {});
 }
 
 // ---- Som ----
@@ -158,15 +166,16 @@ function makeOutput() {
   return { ctx, gain, on: true };
 }
 
-function loadAudio(file) {
-  if (!buffers.has(file)) {
-    const audio = fetch(SOUNDS.folder + encodeURIComponent(file))
+function loadAudio(k, file) {
+  const path = SOUND_SETS[k].folder + encodeURIComponent(file);
+  if (!buffers.has(path)) {
+    const audio = fetch(path)
       .then((r) => { if (!r.ok) throw new Error(file); return r.arrayBuffer(); })
       .then((b) => main.ctx.decodeAudioData(b));
-    audio.catch(() => buffers.delete(file)); // tenta de novo no próximo toque
-    buffers.set(file, audio);
+    audio.catch(() => buffers.delete(path)); // tenta de novo no próximo toque
+    buffers.set(path, audio);
   }
-  return buffers.get(file);
+  return buffers.get(path);
 }
 
 function stop() {
@@ -175,15 +184,16 @@ function stop() {
   playing = [];
 }
 
-async function play(id) {
-  const pad = pads.find((p) => p.id === id);
+async function play(k, padId) {
+  const pad = sets[k].pads.find((p) => p.id === padId);
   if (!pad) return;
+  const id = k + padId;
   const again = playing.some((x) => x.id === id);
   stop(); // só um som por vez
   if (again) return; // apertar de novo o mesmo pad só para o som
   const turn = playTurn;
   let buffer;
-  try { buffer = await loadAudio(pad.file); } catch (e) { return warn(t('Não consegui carregar o áudio de "{0}".', pad.name)); }
+  try { buffer = await loadAudio(k, pad.file); } catch (e) { return warn(t('Não consegui carregar o áudio de "{0}".', pad.name)); }
   if (turn !== playTurn) return;
   for (const o of [main, monitor]) {
     if (!o.on) continue;
@@ -282,7 +292,7 @@ for (const id of ['out', 'mon', 'mic']) $(id).onchange = () => { store.set(id, $
 // ---- Conexão com os celulares ----
 // Muda a cada ativação: um toque gravado de outra vez não vale mais.
 const session = crypto.getRandomValues(new Uint32Array(2)).join('');
-const phones = new Map(); // aparelho -> última vez que falou
+const phones = new Map(); // aparelho -> { at: última vez que falou, k: conjunto de pads }
 let relay;
 
 function room() {
@@ -304,7 +314,7 @@ function showLink() {
 }
 
 function showStatus() {
-  for (const [c, at] of phones) if (Date.now() - at > 15000) phones.delete(c);
+  for (const [c, { at }] of phones) if (Date.now() - at > 15000) phones.delete(c);
   const n = phones.size;
   $('status').textContent = !relay.isUp() ? t('Conectando ao serviço… Confira a internet se demorar.')
     : n === 1 ? t('Ativo, com 1 aparelho conectado. Deixe esta página aberta.')
@@ -312,20 +322,26 @@ function showStatus() {
     : t('Ativo. Nenhum aparelho conectado ainda.');
 }
 
-const sendState = (c) => relay.send({ t: 'state', c, s: session, pads, audios });
+// Sem aparelho definido, avisa a todos que o PC está no ar; quem usa outro idioma pede o seu.
+const sendState = (c) => {
+  const k = phones.has(c) ? phones.get(c).k : MY_SET;
+  relay.send({ t: 'state', c, s: session, l: k, ...sets[k] });
+};
 
 function onMessage(m) {
   if (!m || typeof m.c !== 'string') return;
-  phones.set(m.c, Date.now());
+  const k = m.l === 'pt' || m.l === 'en' ? m.l : MY_SET; // página antiga no celular não informa
+  if (!phones.has(m.c)) preload(k);
+  phones.set(m.c, { at: Date.now(), k });
   showStatus();
   if (m.s !== session) return sendState(m.c); // aparelho novo, ou de antes de recarregar
   if (m.t === 'hello') relay.send({ t: 'here', c: m.c });
-  else if (m.t === 'play') play(m.id);
+  else if (m.t === 'play') play(k, m.id);
   else if (m.t === 'stop') stop();
   else if (m.t === 'edit') {
-    const error = editPad(m);
+    const error = editPad(k, m);
     relay.send({ t: 'edited', c: m.c, error: error || '' });
-    if (!error) sendState();
+    if (!error) for (const [c, p] of phones) if (p.k === k) sendState(c);
   }
 }
 

@@ -13,7 +13,7 @@
 <meta name="google-adsense-account" content="ca-pub-7198027050585904">
 <title>Launchpad</title>
 <script src="lib/i18n.js"></script>
-<script src="lib/sounds.js"></script>
+<script src="lib/sounds.js?v=1.20"></script>
 <script src="lib/consent.js"></script>
 <!-- Aberto pela Tela de Início do iPhone, roda sem as barras do Safari. Sem manifest de
      propósito: com ele, o ícone perderia o código do QR que vai no fim do endereço. -->
@@ -132,7 +132,7 @@
   <button class="btn" id="cookiesNo" data-t>Recusar</button> <button class="btn" id="cookiesYes" data-t>Aceitar</button>
   <a href="privacidade.html" target="_blank" rel="noopener" data-t>Política de privacidade</a>
 </section>
-<footer>Versão 1.19 · 28/12/2026 · <a href="como-funciona.html" target="_blank" rel="noopener" data-t>Como funciona</a> · <a href="privacidade.html" target="_blank" rel="noopener" data-t>Privacidade</a><div id="lang" role="group" aria-label="Idioma" data-t-label></div></footer>
+<footer>Versão 1.20 · 28/12/2026 · <a href="como-funciona.html" target="_blank" rel="noopener" data-t>Como funciona</a> · <a href="privacidade.html" target="_blank" rel="noopener" data-t>Privacidade</a><div id="lang" role="group" aria-label="Idioma" data-t-label></div></footer>
 
 <div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
   <!-- action fixo: sem ele, o Analytics envia o endereço completo, com o código do QR -->
@@ -168,7 +168,7 @@ function closeEdit() {
 const online = () => session !== null && relay.isUp();
 
 function send(m) {
-  if (online()) return relay.send(Object.assign({ c: me, s: session }, m));
+  if (online()) return relay.send(Object.assign({ c: me, s: session, l: MY_SET }, m));
   $('msg').textContent = room
     ? t('O PC não está conectado. Abra a página dele e clique em Ativar.')
     : t('Leia o QR code da página do PC para conectar.');
@@ -239,6 +239,7 @@ function onMessage(m) {
   if (m.c && m.c !== me) return; // resposta para outro aparelho
   lastSeen = Date.now();
   if (m.t === 'state') {
+    if (m.l && m.l !== MY_SET) return hello(); // pads de outro idioma: pede os desta tela
     session = m.s;
     pads = m.pads;
     audios = m.audios;
@@ -278,11 +279,11 @@ function showStatus() {
 function hello() {
   if (document.hidden) return;
   if (session !== null && Date.now() - lastSeen > 12000) lost();
-  relay.send({ t: 'hello', c: me, s: session });
+  relay.send({ t: 'hello', c: me, s: session, l: MY_SET });
   showStatus();
 }
 
-fetch(SOUNDS.pads, { cache: 'no-cache' }).then((r) => r.json()).then((d) => { if (!pads.length) { pads = d; render(); } }).catch(() => {});
+fetch(SOUND_SETS[MY_SET].pads, { cache: 'no-cache' }).then((r) => r.json()).then((d) => { if (!pads.length) { pads = d; render(); } }).catch(() => {});
 if (room) {
   relay = createRelay(room, 'celular', onMessage, () => { if (relay) hello(); });
   setInterval(hello, 4000);
