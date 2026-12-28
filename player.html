@@ -19,6 +19,7 @@
 <meta name="google-adsense-account" content="ca-pub-7198027050585904">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7198027050585904" crossorigin="anonymous"></script>
 <title>Launchpad: saída de som</title>
+<script src="lib/i18n.js"></script>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; padding: 24px 16px; background: #17181c; color: #f1f1f3; font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
@@ -52,52 +53,53 @@
 </head>
 <body>
 <main>
-  <h1>Saída de som</h1>
-  <p id="status" role="status">Abra esta página no PC que vai tocar os sons.</p>
+  <h1 data-t>Saída de som</h1>
+  <p id="status" role="status" data-t>Abra esta página no PC que vai tocar os sons.</p>
   <p id="warn" role="alert"></p>
   <details id="guide" open>
-    <summary>Antes de ativar: instale o cabo virtual (só na primeira vez)</summary>
+    <summary data-t>Antes de ativar: instale o cabo virtual (só na primeira vez)</summary>
     <ol>
-      <li>Baixe o VB-CABLE para Windows em <a href="https://vb-audio.com/Cable/" target="_blank" rel="noopener">vb-audio.com/Cable</a>. É gratuito.</li>
-      <li>Clique com o botão direito no arquivo ZIP e escolha <b>Extrair tudo</b>. Não instale de dentro do ZIP.</li>
-      <li>Na pasta extraída, clique com o botão direito em <b>VBCABLE_Setup_x64</b> e escolha <b>Executar como administrador</b>.</li>
-      <li>Clique em <b>Install Driver</b> e aguarde a confirmação.</li>
-      <li>Reinicie o PC e volte a esta página.</li>
-      <li>No Discord ou no jogo, escolha <b>CABLE Output</b> como microfone.</li>
+      <li data-t>Baixe o VB-CABLE para Windows em <a href="https://vb-audio.com/Cable/" target="_blank" rel="noopener">vb-audio.com/Cable</a>. É gratuito.</li>
+      <li data-t>Clique com o botão direito no arquivo ZIP e escolha <b>Extrair tudo</b>. Não instale de dentro do ZIP.</li>
+      <li data-t>Na pasta extraída, clique com o botão direito em <b>VBCABLE_Setup_x64</b> e escolha <b>Executar como administrador</b>.</li>
+      <li data-t>Clique em <b>Install Driver</b> e aguarde a confirmação.</li>
+      <li data-t>Reinicie o PC e volte a esta página.</li>
+      <li data-t>No Discord ou no jogo, escolha <b>CABLE Output</b> como microfone.</li>
     </ol>
-    <p>Se o som do PC sumir depois da instalação, clique no alto-falante perto do relógio e escolha seu fone ou caixa de som de novo.</p>
+    <p data-t>Se o som do PC sumir depois da instalação, clique no alto-falante perto do relógio e escolha seu fone ou caixa de som de novo.</p>
   </details>
-  <button id="start">Ativar</button>
+  <button id="start" data-t>Ativar</button>
   <div id="cfg" hidden>
     <div id="noCable" role="alert" hidden>
       <h2 id="noCableTitle"></h2>
       <p id="noCableText"></p>
       <div class="row">
-        <button id="showGuide">Ver como instalar</button>
-        <button id="recheck">Verificar de novo</button>
+        <button id="showGuide" data-t>Ver como instalar</button>
+        <button id="recheck" data-t>Verificar de novo</button>
       </div>
     </div>
-    <h2>Conectar o celular</h2>
-    <p>Aponte a câmera para o código. Quem tiver este link consegue tocar sons no seu PC.</p>
+    <h2 data-t>Conectar o celular</h2>
+    <p data-t>Aponte a câmera para o código. Quem tiver este link consegue tocar sons no seu PC.</p>
     <div id="qr"></div>
     <div class="row">
-      <button id="copy">Copiar link</button>
-      <button id="renew">Trocar link</button>
+      <button id="copy" data-t>Copiar link</button>
+      <button id="renew" data-t>Trocar link</button>
     </div>
-    <h2>Som</h2>
-    <label>Enviar os sons para
-      <small>Para sair como microfone, escolha CABLE Input.</small>
+    <h2 data-t>Som</h2>
+    <label><span data-t>Enviar os sons para</span>
+      <small data-t>Para sair como microfone, escolha CABLE Input.</small>
       <select id="out"></select></label>
-    <label>Ouvir também em
-      <small>Seu fone, para você escutar o que tocou.</small>
+    <label><span data-t>Ouvir também em</span>
+      <small data-t>Seu fone, para você escutar o que tocou.</small>
       <select id="mon"></select></label>
-    <label>Misturar minha voz
-      <small>Seu microfone real, para falar junto com os sons. Só funciona com o cabo virtual. Use fone, para o microfone não captar os sons.</small>
+    <label><span data-t>Misturar minha voz</span>
+      <small data-t>Seu microfone real, para falar junto com os sons. Só funciona com o cabo virtual. Use fone, para o microfone não captar os sons.</small>
       <select id="mic"></select></label>
-    <label>Volume dos sons <input id="vol" type="range" min="0" max="1" step="0.01"></label>
+    <label><span data-t>Volume dos sons</span> <input id="vol" type="range" min="0" max="1" step="0.01"></label>
   </div>
 </main>
-<footer>Versão 1.14 · 28/12/2026</footer>
+<footer>Versão 1.15 · 28/12/2026</footer>
+<script>translatePage();</script>
 <script src="lib/relay.js"></script>
 <script src="lib/qrcode.js"></script>
 <script>
@@ -171,7 +173,7 @@ async function play(id) {
   if (again) return; // apertar de novo o mesmo pad só para o som
   const turn = playTurn;
   let buffer;
-  try { buffer = await loadAudio(pad.file); } catch (e) { return warn(`Não consegui carregar o áudio de "${pad.name}".`); }
+  try { buffer = await loadAudio(pad.file); } catch (e) { return warn(t('Não consegui carregar o áudio de "{0}".', pad.name)); }
   if (turn !== playTurn) return;
   for (const o of [main, monitor]) {
     if (!o.on) continue;
@@ -209,7 +211,7 @@ async function apply() {
     monitor.on = $('mon').value !== 'off' && $('mon').value !== $('out').value; // mesma saída tocaria dobrado
     if (monitor.on) await monitor.ctx.setSinkId($('mon').value);
     await setMic();
-  } catch (e) { warn(`Não consegui usar esse dispositivo (${e.name}).`); }
+  } catch (e) { warn(t('Não consegui usar esse dispositivo ({0}).', e.name)); }
 }
 
 async function fillDevices() {
@@ -226,13 +228,13 @@ async function fillDevices() {
     || mics.find((d) => !/virtual/i.test(d.label)) || mics[0];
   // Usa a escolha salva; se o dispositivo sumiu, cai no padrão sem apagar a escolha.
   const fill = (el, first, list, def) => {
-    el.replaceChildren(...first, ...list.map((d) => new Option(d.label || 'Dispositivo sem nome', d.deviceId)));
+    el.replaceChildren(...first, ...list.map((d) => new Option(d.label || t('Dispositivo sem nome'), d.deviceId)));
     const saved = store.get(el.id, null);
     el.value = [...el.options].some((o) => o.value === saved) ? saved : def;
   };
-  fill($('out'), [new Option('Saída padrão do Windows', '')], outs, cable ? cable.deviceId : '');
-  fill($('mon'), [new Option('Não ouvir', 'off'), new Option('Saída padrão do Windows', '')], outs.filter((d) => !isCable(d)), phone ? phone.deviceId : 'off');
-  fill($('mic'), [new Option('Não misturar', '')], mics, voice ? voice.deviceId : '');
+  fill($('out'), [new Option(t('Saída padrão do Windows'), '')], outs, cable ? cable.deviceId : '');
+  fill($('mon'), [new Option(t('Não ouvir'), 'off'), new Option(t('Saída padrão do Windows'), '')], outs.filter((d) => !isCable(d)), phone ? phone.deviceId : 'off');
+  fill($('mic'), [new Option(t('Não misturar'), '')], mics, voice ? voice.deviceId : '');
   await apply();
   showCable(!!cable, outs.some((d) => d.label));
 }
@@ -244,10 +246,10 @@ function showCable(found, named) {
     $('guide').hidden = true;
     return store.set('cable', true);
   }
-  $('noCableTitle').textContent = named ? 'Cabo virtual não encontrado' : 'Não consegui verificar o cabo virtual';
+  $('noCableTitle').textContent = named ? t('Cabo virtual não encontrado') : t('Não consegui verificar o cabo virtual');
   $('noCableText').textContent = named
-    ? 'Os sons vão sair na caixa de som ou no fone, e não no microfone. Instale o VB-CABLE e reinicie o PC.'
-    : 'Falta a permissão do microfone. Libere no ícone ao lado do endereço da página e recarregue.';
+    ? t('Os sons vão sair na caixa de som ou no fone, e não no microfone. Instale o VB-CABLE e reinicie o PC.')
+    : t('Falta a permissão do microfone. Libere no ícone ao lado do endereço da página e recarregue.');
   $('showGuide').hidden = !named;
 }
 $('showGuide').onclick = () => {
@@ -294,9 +296,10 @@ function showLink() {
 function showStatus() {
   for (const [c, at] of phones) if (Date.now() - at > 15000) phones.delete(c);
   const n = phones.size;
-  $('status').textContent = !relay.isUp() ? 'Conectando ao serviço… Confira a internet se demorar.'
-    : n ? `Ativo, com ${n} ${n === 1 ? 'aparelho conectado' : 'aparelhos conectados'}. Deixe esta página aberta.`
-    : 'Ativo. Nenhum aparelho conectado ainda.';
+  $('status').textContent = !relay.isUp() ? t('Conectando ao serviço… Confira a internet se demorar.')
+    : n === 1 ? t('Ativo, com 1 aparelho conectado. Deixe esta página aberta.')
+    : n ? t('Ativo, com {0} aparelhos conectados. Deixe esta página aberta.', n)
+    : t('Ativo. Nenhum aparelho conectado ainda.');
 }
 
 const sendState = (c) => relay.send({ t: 'state', c, s: session, pads, audios });
@@ -329,11 +332,11 @@ function connect() {
 setInterval(() => { if (relay) showStatus(); }, 5000);
 
 $('copy').onclick = async () => {
-  try { await navigator.clipboard.writeText(link()); $('copy').textContent = 'Link copiado'; } catch (e) { prompt('Copie o link:', link()); }
-  setTimeout(() => { $('copy').textContent = 'Copiar link'; }, 2000);
+  try { await navigator.clipboard.writeText(link()); $('copy').textContent = t('Link copiado'); } catch (e) { prompt(t('Copie o link:'), link()); }
+  setTimeout(() => { $('copy').textContent = t('Copiar link'); }, 2000);
 };
 $('renew').onclick = () => {
-  if (!confirm('Trocar o link desconecta todos os aparelhos. Eles vão precisar ler o novo código. Trocar?')) return;
+  if (!confirm(t('Trocar o link desconecta todos os aparelhos. Eles vão precisar ler o novo código. Trocar?'))) return;
   const old = relay;
   old.send({ t: 'bye' });
   setTimeout(() => old.close(), 1000);
@@ -357,19 +360,19 @@ function onlyTab() {
 }
 
 $('start').onclick = async () => {
-  if (!window.isSecureContext) return warn('Esta página precisa ser aberta por https.');
-  if (!AudioContext.prototype.setSinkId) return warn('Este navegador não deixa escolher a saída de som. No PC, use Chrome ou Edge atualizado.');
+  if (!window.isSecureContext) return warn(t('Esta página precisa ser aberta por https.'));
+  if (!AudioContext.prototype.setSinkId) return warn(t('Este navegador não deixa escolher a saída de som. No PC, use Chrome ou Edge atualizado.'));
   $('start').disabled = true;
   if (!(await onlyTab())) {
     $('start').disabled = false;
-    return warn('Esta página já está ativa em outra aba, e com duas o som sairia dobrado. Feche a outra e clique em Ativar.');
+    return warn(t('Esta página já está ativa em outra aba, e com duas o som sairia dobrado. Feche a outra e clique em Ativar.'));
   }
   main ||= makeOutput();
   monitor ||= makeOutput();
   setVolume();
   try { await loadPads(); } catch (e) {
     $('start').disabled = false;
-    return warn('Não consegui carregar os pads. Confira a internet e clique em Ativar de novo.');
+    return warn(t('Não consegui carregar os pads. Confira a internet e clique em Ativar de novo.'));
   }
   try {
     // A permissão também libera os nomes dos dispositivos.

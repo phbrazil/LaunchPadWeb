@@ -35,6 +35,11 @@ Um toque toca, outro no mesmo pad para, e outro pad troca o som.
 - **Tela cheia:** no Android, entra no primeiro toque. No iPhone, use Compartilhar > Adicionar à Tela de Início e abra pelo ícone. Se trocar o link no PC, apague o ícone e crie outro.
 - As páginas usam o Google Analytics para contar visitas. O código do link do QR não é enviado nas medições.
 - No computador, o endereço principal do site abre direto a página do PC. No celular, sem o link do QR code, ele pede para abrir a página no computador primeiro.
+- As páginas aparecem em português, inglês ou espanhol, conforme o idioma do navegador. Nos outros idiomas, em inglês. Os nomes dos pads não são traduzidos.
+
+## Idiomas
+
+As traduções ficam em `lib/i18n.js`, e a chave é o texto em português. Ao mudar um texto nas páginas, mude a chave também; sem tradução, ele aparece em português.
 
 ## Versão
 
